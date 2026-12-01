@@ -56,7 +56,7 @@ class SeedPuzzleCommand {
                     Seed puzzle input for specified advent calendar year and day
 
                     Options:
-                      -y, --year    INTEGER    Seed puzzle for advent calendar year between 2015-2025 (required)
+                      -y, --year    INTEGER    Seed puzzle for advent calendar year between 2015-2026 (required)
                       -d, --day     INTEGER    Seed puzzle for advent calendar day between 1-25 (required)
                       -s, --session STRING     Session ID extracted from cookie header to authenticate (required)
                       -t, --target  STRING...  Target destination(s) for puzzle input for seeding
@@ -68,9 +68,9 @@ class SeedPuzzleCommand {
                             longName = "year",
                             shortName = 'y',
                             required = true,
-                            description = "Seed puzzle for advent calendar year between 2015-2025")
+                            description = "Seed puzzle for advent calendar year between 2015-2026")
                     @Min(2015)
-                    @Max(2025)
+                    @Max(2026)
                     Integer year,
             @Option(
                             longName = "day",

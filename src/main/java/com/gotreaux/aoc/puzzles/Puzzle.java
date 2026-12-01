@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Min;
 public abstract class Puzzle {
 
     @Min(2015)
-    @Max(2025)
+    @Max(2026)
     private final int year;
 
     @Min(1)

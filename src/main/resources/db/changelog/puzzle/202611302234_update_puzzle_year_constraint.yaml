@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202611302234_update_puzzle_year_constraint
+      author: atgotreaux
+      changes:
+        - sql:
+            sql: ALTER TABLE puzzle DROP CONSTRAINT chk_puzzle_year
+        - sql:
+            sql: ALTER TABLE puzzle ADD CONSTRAINT chk_puzzle_year CHECK (puzzle_year BETWEEN 2015 AND 2026)

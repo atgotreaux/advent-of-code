@@ -12,7 +12,7 @@ public class PuzzleEntityId {
 
     @Column(name = "puzzle_year", nullable = false)
     @Min(2015)
-    @Max(2025)
+    @Max(2026)
     @Nullable
     private Integer year;
 

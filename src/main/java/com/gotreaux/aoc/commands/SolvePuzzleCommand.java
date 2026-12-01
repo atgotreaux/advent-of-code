@@ -41,7 +41,7 @@ class SolvePuzzleCommand {
                     Solve puzzle for specified advent calendar year and day
 
                     Options:
-                      -y, --year    INTEGER    Seed puzzle for advent calendar year between 2015-2025 (required)
+                      -y, --year    INTEGER    Seed puzzle for advent calendar year between 2015-2026 (required)
                       -d, --day     INTEGER    Seed puzzle for advent calendar day between 1-25 (required)
                       -i, --input   STRING     Source of puzzle input to solve
                                                [database,resource,{filePath},{string}] (default: database)
@@ -52,9 +52,9 @@ class SolvePuzzleCommand {
                             longName = "year",
                             shortName = 'y',
                             required = true,
-                            description = "Solve puzzle for advent calendar year between 2015-2025")
+                            description = "Solve puzzle for advent calendar year between 2015-2026")
                     @Min(2015)
-                    @Max(2025)
+                    @Max(2026)
                     Integer year,
             @Option(
                             longName = "day",
