@@ -1,39 +1,78 @@
 package com.gotreaux.aoc.service;
 
-import com.gotreaux.aoc.exceptions.NoSuchPuzzleException;
+import com.gotreaux.aoc.output.PuzzleOutput;
+import com.gotreaux.aoc.persistence.entity.PuzzleEntity;
+import com.gotreaux.aoc.persistence.entity.PuzzleEntityId;
+import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PuzzleService {
 
-    private final List<Puzzle> puzzles;
-    private final Map<PuzzleKey, Puzzle> puzzleMap;
+    private static final Logger logger = LoggerFactory.getLogger(PuzzleService.class);
 
-    PuzzleService(List<Puzzle> puzzles) {
-        this.puzzles = List.copyOf(puzzles);
-        puzzleMap =
-                puzzles.stream()
-                        .collect(Collectors.toUnmodifiableMap(PuzzleKey::of, Function.identity()));
+    private final PuzzleRepository puzzleRepository;
+
+    PuzzleService(PuzzleRepository puzzleRepository) {
+        this.puzzleRepository = puzzleRepository;
     }
 
-    public Puzzle getPuzzle(int year, int day) {
-        var key = new PuzzleKey(year, day);
+    @Transactional(readOnly = true)
+    public String getInput(Puzzle puzzle) {
+        var inputKey = new PuzzleEntityId(puzzle.getYear(), puzzle.getDay());
 
-        return Optional.ofNullable(puzzleMap.get(key))
-                .orElseThrow(() -> new NoSuchPuzzleException(year, day));
+        logger.debug(
+                "Loading input for puzzle of year '{}' and day '{}'",
+                puzzle.getYear(),
+                puzzle.getDay());
+
+        return puzzleRepository.findById(inputKey).map(PuzzleEntity::getInput).orElseThrow();
     }
 
-    public Puzzle getRandomPuzzle() {
-        if (puzzleMap.isEmpty()) {
-            throw new IllegalStateException("No Puzzle beans were discovered.");
-        }
-        return puzzles.get(ThreadLocalRandom.current().nextInt(puzzles.size()));
+    @Transactional
+    public void saveInput(Puzzle puzzle, String input) {
+        var puzzleEntity =
+                puzzleRepository
+                        .findById(new PuzzleEntityId(puzzle.getYear(), puzzle.getDay()))
+                        .orElseGet(
+                                () -> new PuzzleEntity(puzzle.getYear(), puzzle.getDay(), input));
+
+        logger.debug(
+                "Saving input for puzzle of year '{}' and day '{}'",
+                puzzle.getYear(),
+                puzzle.getDay());
+
+        puzzleEntity.setInput(input);
+
+        puzzleRepository.save(puzzleEntity);
+    }
+
+    @Transactional
+    public void saveAnswers(Puzzle puzzle, PuzzleOutput<?, ?> output) {
+        var puzzleEntity =
+                puzzleRepository
+                        .findById(new PuzzleEntityId(puzzle.getYear(), puzzle.getDay()))
+                        .orElseThrow();
+
+        var partOneAnswer = String.valueOf(output.partOne());
+        var partTwoAnswer = String.valueOf(output.partTwo());
+
+        logger.debug(
+                "Saving answers for puzzle of year '{}' and day '{}': part one '{}' -> '{}', part two '{}' -> '{}'",
+                puzzle.getYear(),
+                puzzle.getDay(),
+                puzzleEntity.getPartOneAnswer(),
+                partOneAnswer,
+                puzzleEntity.getPartTwoAnswer(),
+                partTwoAnswer);
+
+        puzzleEntity.setPartOneAnswer(partOneAnswer);
+        puzzleEntity.setPartTwoAnswer(partTwoAnswer);
+
+        puzzleRepository.save(puzzleEntity);
     }
 }

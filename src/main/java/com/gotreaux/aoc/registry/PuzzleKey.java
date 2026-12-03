@@ -1,4 +1,4 @@
-package com.gotreaux.aoc.service;
+package com.gotreaux.aoc.registry;
 
 import com.gotreaux.aoc.puzzles.Puzzle;
 

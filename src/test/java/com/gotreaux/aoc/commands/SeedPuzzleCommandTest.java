@@ -12,6 +12,7 @@ import com.gotreaux.aoc.input.reader.ResourceInputReader;
 import com.gotreaux.aoc.input.writer.InputWriterFactory;
 import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
 import com.gotreaux.aoc.puzzles.year2015.day1.ApartmentFloorPuzzle;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import com.gotreaux.aoc.service.PuzzleService;
 import java.io.File;
 import java.io.IOException;
@@ -42,6 +43,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @SpringBootTest
 class SeedPuzzleCommandTest {
 
+    @Autowired private PuzzleRegistry puzzleRegistry;
     @Autowired private PuzzleService puzzleService;
     @Autowired private PuzzleRepository puzzleRepository;
     @MockitoBean private HttpClient httpClient;
@@ -69,7 +71,7 @@ class SeedPuzzleCommandTest {
     @Test
     void yearRequired(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var bytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(bytes);
@@ -96,7 +98,7 @@ class SeedPuzzleCommandTest {
     @Test
     void dayRequired(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var bytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(bytes);
@@ -116,7 +118,7 @@ class SeedPuzzleCommandTest {
 
     @Test
     void sessionRequired(@Autowired ShellTestClient client) {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var exception =
                 assertThrows(
@@ -139,7 +141,7 @@ class SeedPuzzleCommandTest {
     @Test
     void clientThrowsIOException(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var bytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(bytes);
@@ -174,7 +176,7 @@ class SeedPuzzleCommandTest {
     @Test
     void clientThrowsInterruptedException(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var sessionBytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(sessionBytes);
@@ -210,7 +212,7 @@ class SeedPuzzleCommandTest {
     @Test
     void statusCodeMessage(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var sessionBytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(sessionBytes);
@@ -248,7 +250,7 @@ class SeedPuzzleCommandTest {
     @Test
     void emptyResponseMessage(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var sessionBytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(sessionBytes);
@@ -289,7 +291,7 @@ class SeedPuzzleCommandTest {
     @DirtiesContext
     void writesToDatabase(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var sessionBytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(sessionBytes);
@@ -325,8 +327,7 @@ class SeedPuzzleCommandTest {
         Mockito.verify(mockResponse).statusCode();
         Mockito.verify(mockResponse).body();
 
-        InputReader inputReader =
-                new DatabaseInputReader(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputReader inputReader = new DatabaseInputReader(puzzleService, puzzle);
 
         assertEquals(input, inputReader.getInputString());
         assertEquals(1L, puzzleRepository.count());
@@ -336,7 +337,7 @@ class SeedPuzzleCommandTest {
     @DirtiesContext
     void writesToFile(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var sessionBytes = new byte[generator.nextInt(0, 10)];
         generator.nextBytes(sessionBytes);

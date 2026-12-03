@@ -1,7 +1,7 @@
 package com.gotreaux.aoc.input.writer;
 
-import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
 import com.gotreaux.aoc.puzzles.Puzzle;
+import com.gotreaux.aoc.service.PuzzleService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.slf4j.Logger;
@@ -16,16 +16,15 @@ public class InputWriterFactory {
     public static final String DATABASE_WRITER = "database";
     public static final String RESOURCE_WRITER = "resource";
 
-    private final PuzzleRepository puzzleRepository;
+    private final PuzzleService puzzleService;
 
-    public InputWriterFactory(PuzzleRepository puzzleRepository) {
-        this.puzzleRepository = puzzleRepository;
+    public InputWriterFactory(PuzzleService puzzleService) {
+        this.puzzleService = puzzleService;
     }
 
     public InputWriter create(Puzzle puzzle, String target) {
         return switch (target) {
-            case DATABASE_WRITER ->
-                    new DatabaseInputWriter(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+            case DATABASE_WRITER -> new DatabaseInputWriter(puzzleService, puzzle);
             case RESOURCE_WRITER -> new ResourceInputWriter<>(puzzle.getClass());
             default -> {
                 try {

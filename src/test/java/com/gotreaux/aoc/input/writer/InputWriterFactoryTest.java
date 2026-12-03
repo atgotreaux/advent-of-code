@@ -3,7 +3,7 @@ package com.gotreaux.aoc.input.writer;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.gotreaux.aoc.service.PuzzleService;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import java.io.IOException;
 import java.nio.file.Files;
 import net.bytebuddy.utility.RandomString;
@@ -13,12 +13,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class InputWriterFactoryTest {
-    @Autowired private PuzzleService puzzleService;
+    @Autowired private PuzzleRegistry puzzleRegistry;
     @Autowired private InputWriterFactory factory;
 
     @Test
     void createsDatabaseWriter() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         assertInstanceOf(
                 DatabaseInputWriter.class,
@@ -27,7 +27,7 @@ class InputWriterFactoryTest {
 
     @Test
     void createsResourceWriter() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         assertInstanceOf(
                 ResourceInputWriter.class,
@@ -36,7 +36,7 @@ class InputWriterFactoryTest {
 
     @Test
     void createsFileWriter() throws IOException {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var path = Files.createTempFile("input", ".txt");
 
@@ -46,7 +46,7 @@ class InputWriterFactoryTest {
 
     @Test
     void failsToCreateFileWriterIfFileDoesNotExist() throws IOException {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var path = Files.createTempFile("input", ".txt");
 
@@ -57,7 +57,7 @@ class InputWriterFactoryTest {
 
     @Test
     void failsToCreateWriterIfString() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var target = RandomString.make(10);
 

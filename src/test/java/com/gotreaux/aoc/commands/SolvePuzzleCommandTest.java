@@ -8,9 +8,9 @@ import com.gotreaux.aoc.input.reader.InputReaderFactory;
 import com.gotreaux.aoc.input.writer.DatabaseInputWriter;
 import com.gotreaux.aoc.input.writer.FileInputWriter;
 import com.gotreaux.aoc.input.writer.InputWriter;
-import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
 import com.gotreaux.aoc.puzzles.year2015.day1.ApartmentFloorPuzzle;
 import com.gotreaux.aoc.puzzles.year2015.day8.MatchsticksPuzzle;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import com.gotreaux.aoc.service.PuzzleService;
 import java.io.File;
 import java.nio.file.Files;
@@ -29,8 +29,8 @@ import org.springframework.test.annotation.DirtiesContext;
 @ShellTest
 @SpringBootTest
 class SolvePuzzleCommandTest {
+    @Autowired private PuzzleRegistry puzzleRegistry;
     @Autowired private PuzzleService puzzleService;
-    @Autowired private PuzzleRepository puzzleRepository;
 
     @Test
     void commandAvailable(@Autowired ShellTestClient client) throws Exception {
@@ -54,7 +54,7 @@ class SolvePuzzleCommandTest {
 
     @Test
     void yearRequired(@Autowired ShellTestClient client) {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var exception =
                 assertThrows(
@@ -71,7 +71,7 @@ class SolvePuzzleCommandTest {
 
     @Test
     void dayRequired(@Autowired ShellTestClient client) {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var exception =
                 assertThrows(
@@ -109,8 +109,7 @@ class SolvePuzzleCommandTest {
     void databaseInput(@Autowired ShellTestClient client) throws Exception {
         var puzzle = new ApartmentFloorPuzzle();
 
-        InputWriter inputWriter =
-                new DatabaseInputWriter(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputWriter inputWriter = new DatabaseInputWriter(puzzleService, puzzle);
         inputWriter.write(")())())");
 
         var screen =

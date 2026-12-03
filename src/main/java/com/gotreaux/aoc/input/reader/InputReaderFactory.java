@@ -1,7 +1,7 @@
 package com.gotreaux.aoc.input.reader;
 
-import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
 import com.gotreaux.aoc.puzzles.Puzzle;
+import com.gotreaux.aoc.service.PuzzleService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.slf4j.Logger;
@@ -16,16 +16,15 @@ public class InputReaderFactory {
     public static final String DATABASE_READER = "database";
     public static final String RESOURCE_READER = "resource";
 
-    private final PuzzleRepository puzzleRepository;
+    private final PuzzleService puzzleService;
 
-    public InputReaderFactory(PuzzleRepository puzzleRepository) {
-        this.puzzleRepository = puzzleRepository;
+    public InputReaderFactory(PuzzleService puzzleService) {
+        this.puzzleService = puzzleService;
     }
 
     public InputReader create(Puzzle puzzle, String input) {
         return switch (input) {
-            case DATABASE_READER ->
-                    new DatabaseInputReader(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+            case DATABASE_READER -> new DatabaseInputReader(puzzleService, puzzle);
             case RESOURCE_READER -> new ResourceInputReader<>(puzzle.getClass());
             default -> {
                 try {

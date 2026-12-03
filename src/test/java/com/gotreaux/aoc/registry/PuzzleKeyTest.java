@@ -1,4 +1,4 @@
-package com.gotreaux.aoc.service;
+package com.gotreaux.aoc.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -9,11 +9,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class PuzzleKeyTest {
 
-    @Autowired private PuzzleService puzzleService;
+    @Autowired private PuzzleRegistry puzzleRegistry;
 
     @Test
     void of() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var key = PuzzleKey.of(puzzle);
 

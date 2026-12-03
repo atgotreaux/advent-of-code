@@ -1,7 +1,7 @@
 package com.gotreaux.aoc.commands;
 
 import com.gotreaux.aoc.input.writer.InputWriterFactory;
-import com.gotreaux.aoc.service.PuzzleService;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -32,17 +32,17 @@ class SeedPuzzleCommand {
 
     private final MessageSource messageSource;
     private final HttpClient client;
-    private final PuzzleService puzzleService;
+    private final PuzzleRegistry puzzleRegistry;
     private final InputWriterFactory inputWriterFactory;
 
     SeedPuzzleCommand(
             MessageSource messageSource,
             HttpClient client,
-            PuzzleService puzzleService,
+            PuzzleRegistry puzzleRegistry,
             InputWriterFactory inputWriterFactory) {
         this.messageSource = messageSource;
         this.client = client;
-        this.puzzleService = puzzleService;
+        this.puzzleRegistry = puzzleRegistry;
         this.inputWriterFactory = inputWriterFactory;
     }
 
@@ -100,7 +100,7 @@ class SeedPuzzleCommand {
                 day,
                 String.join(", ", targets));
 
-        var puzzle = puzzleService.getPuzzle(year, day);
+        var puzzle = puzzleRegistry.getPuzzle(year, day);
 
         logger.debug("Found puzzle class '{}'", puzzle.getClass().getSimpleName());
 

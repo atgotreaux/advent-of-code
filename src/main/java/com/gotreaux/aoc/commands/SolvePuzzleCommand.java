@@ -1,7 +1,7 @@
 package com.gotreaux.aoc.commands;
 
 import com.gotreaux.aoc.input.reader.InputReaderFactory;
-import com.gotreaux.aoc.service.PuzzleService;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.Locale;
@@ -18,15 +18,15 @@ class SolvePuzzleCommand {
     static final String COMMAND_NAME = "solve-puzzle";
     private static final Logger logger = LoggerFactory.getLogger(SolvePuzzleCommand.class);
 
-    private final PuzzleService puzzleService;
+    private final PuzzleRegistry puzzleRegistry;
     private final MessageSource messageSource;
     private final InputReaderFactory inputReaderFactory;
 
     SolvePuzzleCommand(
-            PuzzleService puzzleService,
+            PuzzleRegistry puzzleRegistry,
             MessageSource messageSource,
             InputReaderFactory inputReaderFactory) {
-        this.puzzleService = puzzleService;
+        this.puzzleRegistry = puzzleRegistry;
         this.messageSource = messageSource;
         this.inputReaderFactory = inputReaderFactory;
     }
@@ -73,7 +73,7 @@ class SolvePuzzleCommand {
                     String input) {
         logger.debug("Solving puzzle of year '{}' and day '{}' from input '{}'", year, day, input);
 
-        var puzzle = puzzleService.getPuzzle(year, day);
+        var puzzle = puzzleRegistry.getPuzzle(year, day);
 
         logger.debug("Found puzzle class '{}'", puzzle.getClass().getSimpleName());
 

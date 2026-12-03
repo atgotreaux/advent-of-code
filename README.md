@@ -98,3 +98,23 @@ Synopsis: `solve-puzzle [--help|-h] --year|-y YEAR --day|-d DAY --input|-i [data
 #### Input
 
 Inputs can be a resource file, external file or an `h2` database row.
+
+### Saving Puzzle Answers
+
+The `save-puzzle-answer` command will solve a puzzle for the given year and day and save the answers for regression testing.
+
+Requires `h2` database for puzzle input and answer storage.
+
+Synopsis: `save-puzzle-answer [--help|-h] --year|-y YEAR --day|-d DAY`
+
+#### Answers
+
+Answers are held in the `part_one_answer` and `part_two_answer` columns of the `puzzle` table.
+
+Rerunning the command overwrites the stored answers. Answers are a snapshot of what the code outputs and are NOT verified against the AoC site.
+
+## Integration Tests
+
+The `PuzzleAnswersIT` integration test compares saved answers against solved puzzle output. Puzzles without saved answers are skipped.
+
+Integration tests can be run with `mvn test-compile failsafe:integration-test failsafe:verify`.

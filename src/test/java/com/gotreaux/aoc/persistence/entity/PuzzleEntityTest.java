@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
-import com.gotreaux.aoc.service.PuzzleService;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import java.util.random.RandomGenerator;
 import net.bytebuddy.utility.RandomString;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import org.springframework.test.annotation.DirtiesContext;
 
 @SpringBootTest
 class PuzzleEntityTest {
-    @Autowired private PuzzleService puzzleService;
+    @Autowired private PuzzleRegistry puzzleRegistry;
 
     @Autowired private PuzzleRepository puzzleRepository;
 
@@ -29,7 +29,7 @@ class PuzzleEntityTest {
 
     @Test
     void throwsIfEmptyYear() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
@@ -40,7 +40,7 @@ class PuzzleEntityTest {
 
     @Test
     void throwsIfEmptyDay() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
@@ -51,7 +51,7 @@ class PuzzleEntityTest {
 
     @Test
     void throwsIfEmptyInput() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var puzzleEntity = new PuzzleEntity(puzzle.getYear(), puzzle.getDay(), null);
 
@@ -60,7 +60,7 @@ class PuzzleEntityTest {
 
     @Test
     void throwsIfInvalidYear() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
@@ -74,7 +74,7 @@ class PuzzleEntityTest {
     @Test
     void throwsIfInvalidDay() {
         var generator = RandomGenerator.getDefault();
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
@@ -86,7 +86,7 @@ class PuzzleEntityTest {
     @Test
     @DirtiesContext
     void doesNotInsertIfDuplicate() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
@@ -100,13 +100,39 @@ class PuzzleEntityTest {
     }
 
     @Test
+    void throwsIfPartOneAnswerTooLong() {
+        var puzzle = puzzleRegistry.getRandomPuzzle();
+
+        var puzzleEntity =
+                new PuzzleEntity(puzzle.getYear(), puzzle.getDay(), RandomString.make(10));
+        puzzleEntity.setPartOneAnswer(RandomString.make(PuzzleEntity.ANSWER_LENGTH + 1));
+
+        assertThrows(DataAccessException.class, () -> puzzleRepository.save(puzzleEntity));
+    }
+
+    @Test
+    void throwsIfPartTwoAnswerTooLong() {
+        var puzzle = puzzleRegistry.getRandomPuzzle();
+
+        var puzzleEntity =
+                new PuzzleEntity(puzzle.getYear(), puzzle.getDay(), RandomString.make(10));
+        puzzleEntity.setPartTwoAnswer(RandomString.make(PuzzleEntity.ANSWER_LENGTH + 1));
+
+        assertThrows(DataAccessException.class, () -> puzzleRepository.save(puzzleEntity));
+    }
+
+    @Test
     @DirtiesContext
     void doesNotThrowIfValid() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
+        var partOneAnswer = RandomString.make(PuzzleEntity.ANSWER_LENGTH);
+        var partTwoAnswer = RandomString.make(PuzzleEntity.ANSWER_LENGTH);
 
         var puzzleEntity = new PuzzleEntity(puzzle.getYear(), puzzle.getDay(), input);
+        puzzleEntity.setPartOneAnswer(partOneAnswer);
+        puzzleEntity.setPartTwoAnswer(partTwoAnswer);
 
         assertDoesNotThrow(() -> puzzleRepository.save(puzzleEntity));
         assertEquals(1L, puzzleRepository.count());

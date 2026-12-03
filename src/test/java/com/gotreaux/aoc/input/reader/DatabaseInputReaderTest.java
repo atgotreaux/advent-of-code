@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gotreaux.aoc.input.writer.DatabaseInputWriter;
 import com.gotreaux.aoc.input.writer.InputWriter;
-import com.gotreaux.aoc.persistence.repository.PuzzleRepository;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import com.gotreaux.aoc.service.PuzzleService;
 import java.util.NoSuchElementException;
 import net.bytebuddy.utility.RandomString;
@@ -17,16 +17,15 @@ import org.springframework.test.annotation.DirtiesContext;
 @SpringBootTest
 class DatabaseInputReaderTest {
 
-    @Autowired private PuzzleService puzzleService;
+    @Autowired private PuzzleRegistry puzzleRegistry;
 
-    @Autowired private PuzzleRepository puzzleRepository;
+    @Autowired private PuzzleService puzzleService;
 
     @Test
     void throwsIfNotFound() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
-        InputReader inputReader =
-                new DatabaseInputReader(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputReader inputReader = new DatabaseInputReader(puzzleService, puzzle);
 
         assertThrows(NoSuchElementException.class, inputReader::getInputString);
     }
@@ -34,16 +33,14 @@ class DatabaseInputReaderTest {
     @Test
     @DirtiesContext
     void inputAsString() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
-        InputWriter inputWriter =
-                new DatabaseInputWriter(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputWriter inputWriter = new DatabaseInputWriter(puzzleService, puzzle);
         inputWriter.write(input);
 
-        InputReader inputReader =
-                new DatabaseInputReader(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputReader inputReader = new DatabaseInputReader(puzzleService, puzzle);
 
         assertEquals(input, inputReader.getInputString());
     }
@@ -51,16 +48,14 @@ class DatabaseInputReaderTest {
     @Test
     @DirtiesContext
     void inputAsStream() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
-        InputWriter inputWriter =
-                new DatabaseInputWriter(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputWriter inputWriter = new DatabaseInputWriter(puzzleService, puzzle);
         inputWriter.write(input);
 
-        InputReader inputReader =
-                new DatabaseInputReader(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputReader inputReader = new DatabaseInputReader(puzzleService, puzzle);
 
         assertEquals(1L, inputReader.getInputStream().count());
         assertEquals(input, inputReader.getInputStream().toList().getFirst());
@@ -69,16 +64,14 @@ class DatabaseInputReaderTest {
     @Test
     @DirtiesContext
     void puzzleInputAsList() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var input = RandomString.make(10);
 
-        InputWriter inputWriter =
-                new DatabaseInputWriter(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputWriter inputWriter = new DatabaseInputWriter(puzzleService, puzzle);
         inputWriter.write(input);
 
-        InputReader inputReader =
-                new DatabaseInputReader(puzzleRepository, puzzle.getYear(), puzzle.getDay());
+        InputReader inputReader = new DatabaseInputReader(puzzleService, puzzle);
 
         assertEquals(1, inputReader.getInputList().size());
         assertEquals(input, inputReader.getInputList().getFirst());

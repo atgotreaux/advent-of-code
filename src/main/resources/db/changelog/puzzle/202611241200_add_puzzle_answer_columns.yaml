@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202611241200_add_puzzle_answer_columns
+      author: atgotreaux
+      changes:
+        - addColumn:
+            tableName: puzzle
+            columns:
+              - column:
+                  name: part_one_answer
+                  type: VARCHAR(512)
+              - column:
+                  name: part_two_answer
+                  type: VARCHAR(512)

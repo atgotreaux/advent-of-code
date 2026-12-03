@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.gotreaux.aoc.persistence.entity.PuzzleEntity;
 import com.gotreaux.aoc.persistence.entity.PuzzleEntityId;
-import com.gotreaux.aoc.service.PuzzleService;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import net.bytebuddy.utility.RandomString;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,13 +13,13 @@ import org.springframework.test.annotation.DirtiesContext;
 
 @SpringBootTest
 class PuzzleEntityRepositoryTest {
-    @Autowired private PuzzleService puzzleService;
+    @Autowired private PuzzleRegistry puzzleRegistry;
 
     @Autowired private PuzzleRepository puzzleRepository;
 
     @Test
     void emptyIfNotFound() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var puzzleEntityId = new PuzzleEntityId(puzzle.getYear(), puzzle.getDay());
 
@@ -29,7 +29,7 @@ class PuzzleEntityRepositoryTest {
     @Test
     @DirtiesContext
     void testPresentIfFound() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
         var puzzleEntityId = new PuzzleEntityId(puzzle.getYear(), puzzle.getDay());
 
         var puzzleEntity = new PuzzleEntity();

@@ -2,7 +2,7 @@ package com.gotreaux.aoc.input.reader;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-import com.gotreaux.aoc.service.PuzzleService;
+import com.gotreaux.aoc.registry.PuzzleRegistry;
 import java.io.IOException;
 import java.nio.file.Files;
 import net.bytebuddy.utility.RandomString;
@@ -12,12 +12,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class InputReaderFactoryTest {
-    @Autowired private PuzzleService puzzleService;
+    @Autowired private PuzzleRegistry puzzleRegistry;
     @Autowired private InputReaderFactory factory;
 
     @Test
     void createsDatabaseReader() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         assertInstanceOf(
                 DatabaseInputReader.class,
@@ -26,7 +26,7 @@ class InputReaderFactoryTest {
 
     @Test
     void createsResourceReader() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         assertInstanceOf(
                 ResourceInputReader.class,
@@ -35,7 +35,7 @@ class InputReaderFactoryTest {
 
     @Test
     void createsFileReader() throws IOException {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var path = Files.createTempFile("input", ".txt");
 
@@ -45,7 +45,7 @@ class InputReaderFactoryTest {
 
     @Test
     void createsStringReaderIfFileDoesNotExist() throws IOException {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var path = Files.createTempFile("input", ".txt");
 
@@ -56,7 +56,7 @@ class InputReaderFactoryTest {
 
     @Test
     void createsStringReader() {
-        var puzzle = puzzleService.getRandomPuzzle();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
 
         var target = RandomString.make(10);
 
