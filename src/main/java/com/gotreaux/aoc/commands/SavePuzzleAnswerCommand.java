@@ -46,7 +46,7 @@ class SavePuzzleAnswerCommand {
                     Solve puzzle from database input and save the answers for regression testing
 
                     Options:
-                      -y, --year    INTEGER    Save answer for advent calendar year between 2015-2025 (required)
+                      -y, --year    INTEGER    Save answer for advent calendar year between 2015-2026 (required)
                       -d, --day     INTEGER    Save answer for advent calendar day between 1-25 (required)
                     """,
             group = "Puzzle Commands")
@@ -55,9 +55,9 @@ class SavePuzzleAnswerCommand {
                             longName = "year",
                             shortName = 'y',
                             required = true,
-                            description = "Save answer for advent calendar year between 2015-2025")
+                            description = "Save answer for advent calendar year between 2015-2026")
                     @Min(2015)
-                    @Max(2025)
+                    @Max(2026)
                     Integer year,
             @Option(
                             longName = "day",
