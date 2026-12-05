@@ -1,7 +1,10 @@
 package com.gotreaux.aoc.utils.graph;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class BFSTest {
@@ -32,6 +35,21 @@ class BFSTest {
     }
 
     @Test
+    void getDistanceShortestPathMultiHop() {
+        var graph = new Graph<String>();
+        graph.addDirectedEdge("A", "E");
+        graph.addDirectedEdge("A", "B");
+        graph.addDirectedEdge("B", "C");
+        graph.addDirectedEdge("C", "D");
+        graph.addDirectedEdge("E", "D");
+
+        var bfs = new BFS<>(graph);
+
+        assertEquals(2, bfs.getDistance("A", "D"));
+        assertEquals(2, bfs.getDistances("A").get("D"));
+    }
+
+    @Test
     void getDistanceNotFound() {
         var graph = new Graph<String>();
         graph.addDirectedEdge("A", "B");
@@ -57,5 +75,21 @@ class BFSTest {
         assertEquals(1, distances.get("C"));
         assertEquals(2, distances.get("D"));
         assertEquals(4, distances.size());
+    }
+
+    @Test
+    void getDistancesWithMaxDepth() {
+        var bfs = new BFS<Integer>(n -> List.of(n + 1, n + 2));
+
+        assertEquals(Map.of(0, 0), bfs.getDistances(0, 0));
+        assertEquals(Map.of(0, 0, 1, 1, 2, 1), bfs.getDistances(0, 1));
+        assertEquals(Map.of(0, 0, 1, 1, 2, 1, 3, 2, 4, 2), bfs.getDistances(0, 2));
+    }
+
+    @Test
+    void throwsIfNegativeMaxDepth() {
+        var bfs = new BFS<Integer>(n -> List.of(n + 1));
+
+        assertThrows(IllegalArgumentException.class, () -> bfs.getDistances(0, -1));
     }
 }

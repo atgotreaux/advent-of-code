@@ -1,49 +1,63 @@
 package com.gotreaux.aoc.utils.graph;
 
 import java.util.ArrayDeque;
-import java.util.Collection;
-import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
+import java.util.Queue;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 public class BFS<T> {
 
-    private final Graph<T> graph;
+    private final Function<T, Iterable<T>> neighbors;
 
     public BFS(Graph<T> graph) {
-        this.graph = Graph.of(graph);
+        this(Graph.of(graph)::getNeighbors);
+    }
+
+    public BFS(Function<T, Iterable<T>> neighbors) {
+        this.neighbors = neighbors;
     }
 
     public Map<T, Integer> getDistances(T from) {
-        return search(from, null);
+        return search(from, null, Integer.MAX_VALUE);
+    }
+
+    public Map<T, Integer> getDistances(T from, int maxDepth) {
+        if (maxDepth < 0) {
+            throw new IllegalArgumentException("Max depth must be non-negative: " + maxDepth);
+        }
+
+        return search(from, null, maxDepth);
     }
 
     public int getDistance(T from, T to) {
-        return search(from, to).getOrDefault(to, -1);
+        return search(from, to, Integer.MAX_VALUE).getOrDefault(to, -1);
     }
 
-    private Map<T, Integer> search(T from, @Nullable T to) {
-        Deque<T> queue = new ArrayDeque<>();
-        Collection<T> visited = new HashSet<>();
+    private Map<T, Integer> search(T from, @Nullable T to, int maxDepth) {
+        Queue<T> queue = new ArrayDeque<>();
         Map<T, Integer> distances = new HashMap<>();
 
-        queue.push(from);
-        visited.add(from);
+        queue.add(from);
         distances.put(from, 0);
+        if (from.equals(to)) {
+            return distances;
+        }
 
         while (!queue.isEmpty()) {
-            var current = queue.poll();
-            int currentDistance = distances.get(current);
+            var current = queue.remove();
+            var currentDistance = distances.get(current);
+            if (currentDistance == maxDepth) {
+                continue;
+            }
 
-            for (var neighbor : graph.getNeighbors(current)) {
-                if (visited.add(neighbor)) {
-                    distances.put(neighbor, currentDistance + 1);
+            for (var neighbor : neighbors.apply(current)) {
+                if (distances.putIfAbsent(neighbor, currentDistance + 1) == null) {
                     if (neighbor.equals(to)) {
                         return distances;
                     }
-                    queue.push(neighbor);
+                    queue.add(neighbor);
                 }
             }
         }
