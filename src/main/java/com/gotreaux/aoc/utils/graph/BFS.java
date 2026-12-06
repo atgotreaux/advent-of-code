@@ -12,7 +12,7 @@ public class BFS<T> {
     private final Function<T, Iterable<T>> neighbors;
 
     public BFS(Graph<T> graph) {
-        this(Graph.of(graph)::getNeighbors);
+        this(graph::getNeighbors);
     }
 
     public BFS(Function<T, Iterable<T>> neighbors) {

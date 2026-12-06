@@ -14,6 +14,10 @@ record Microwave(List<Button> buttons) {
     }
 
     Set<Integer> reachableCookTimes(int maxPresses) {
+        if (maxPresses < 0) {
+            throw new IllegalArgumentException("Max presses must be non-negative: " + maxPresses);
+        }
+
         var bfs = new BFS<Integer>(screen -> nextCookTimes(screen, Integer.MAX_VALUE));
 
         return Set.copyOf(bfs.getDistances(0, maxPresses).keySet());
