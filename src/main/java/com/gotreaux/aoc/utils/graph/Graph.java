@@ -1,5 +1,6 @@
 package com.gotreaux.aoc.utils.graph;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -21,12 +22,16 @@ public class Graph<T> {
         return adjacencyList;
     }
 
-    SequencedSet<T> getNeighbors(T vertex) {
+    public SequencedSet<T> getNeighbors(T vertex) {
         return adjacencyList.getOrDefault(vertex, new LinkedHashSet<>());
     }
 
     private void addVertex(T vertex) {
         adjacencyList.putIfAbsent(vertex, new LinkedHashSet<>());
+    }
+
+    public Collection<T> getVertices() {
+        return adjacencyList.keySet();
     }
 
     void addDirectedEdge(T from, T to) {

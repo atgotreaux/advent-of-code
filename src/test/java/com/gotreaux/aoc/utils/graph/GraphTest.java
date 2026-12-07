@@ -76,4 +76,18 @@ class GraphTest {
         assertTrue(neighbors.contains("B"));
         assertTrue(neighbors.contains("C"));
     }
+
+    @Test
+    void getVertices() {
+        var graph = new Graph<String>();
+        graph.addUndirectedEdge("A", "B");
+        graph.addDirectedEdge("B", "C");
+
+        var vertices = graph.getVertices();
+
+        assertEquals(3, vertices.size());
+        assertTrue(vertices.contains("A"));
+        assertTrue(vertices.contains("B"));
+        assertTrue(vertices.contains("C"));
+    }
 }
