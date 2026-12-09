@@ -1,11 +1,29 @@
 package com.gotreaux.aoc.utils.cartesian;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PointTest {
+
+    @ParameterizedTest
+    @MethodSource("provideOf")
+    void of(String coordinates, Point expected) {
+        assertEquals(expected, Point.of(coordinates));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "123", "123,456,789", "abc,def"})
+    void throwsIfInvalidFormat(String coordinates) {
+        assertThrows(IllegalArgumentException.class, () -> Point.of(coordinates));
+    }
 
     @RepeatedTest(5)
     void translate() {
@@ -116,5 +134,12 @@ class PointTest {
 
         assertEquals(
                 new Point(point.x() - units, point.y()), point.move(CardinalDirection.WEST, units));
+    }
+
+    private static Stream<Arguments> provideOf() {
+        return Stream.of(
+                Arguments.of("123,456", new Point(123, 456)),
+                Arguments.of("-2,+8", new Point(-2, 8)),
+                Arguments.of("+0,-0", Point.ORIGIN));
     }
 }
