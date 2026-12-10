@@ -6,5 +6,7 @@ public final class PatternUtils {
 
     public static final Pattern ANY_WHITESPACE = Pattern.compile("\\s+");
 
+    public static final Pattern COLON_SPACE = Pattern.compile(": ");
+
     private PatternUtils() {}
 }

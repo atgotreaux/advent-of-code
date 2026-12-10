@@ -12,7 +12,7 @@ public final class MathUtils {
         return y == 0L ? x : gcd(y, x % y);
     }
 
-    public static int consecutiveSum(int x) {
-        return x * (x + 1) / 2;
+    public static long consecutiveSum(long x) {
+        return Math.multiplyExact(x, Math.addExact(x, 1L)) / 2L;
     }
 }

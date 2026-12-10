@@ -26,6 +26,6 @@ class WhaleTreacheryPuzzleTest {
 
         var output = puzzle.solve(inputReader);
 
-        assertEquals(168, output.partTwo());
+        assertEquals(168L, output.partTwo());
     }
 }

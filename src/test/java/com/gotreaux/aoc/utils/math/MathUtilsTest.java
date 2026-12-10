@@ -23,7 +23,7 @@ class MathUtilsTest {
 
     @ParameterizedTest
     @MethodSource("provideConsecutiveSum")
-    void consecutiveSum(int x, int expectedSum) {
+    void consecutiveSum(long x, long expectedSum) {
         assertEquals(expectedSum, MathUtils.consecutiveSum(x));
     }
 
@@ -45,10 +45,11 @@ class MathUtilsTest {
 
     private static Stream<Arguments> provideConsecutiveSum() {
         return Stream.of(
-                Arguments.of(11, 66),
-                Arguments.of(4, 10),
-                Arguments.of(3, 6),
-                Arguments.of(5, 15),
-                Arguments.of(9, 45));
+                Arguments.of(11L, 66L),
+                Arguments.of(4L, 10L),
+                Arguments.of(3L, 6L),
+                Arguments.of(5L, 15L),
+                Arguments.of(9L, 45L),
+                Arguments.of(100_000L, 5_000_050_000L));
     }
 }

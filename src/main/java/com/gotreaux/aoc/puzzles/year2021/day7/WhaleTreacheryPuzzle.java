@@ -16,7 +16,7 @@ public class WhaleTreacheryPuzzle extends Puzzle {
     }
 
     @Override
-    public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
+    public PuzzleOutput<Integer, Long> solve(InputReader inputReader) {
         var input = inputReader.getInputString();
 
         var positions = Arrays.stream(input.split(",")).map(Integer::parseInt).toList();
@@ -32,9 +32,9 @@ public class WhaleTreacheryPuzzle extends Puzzle {
 
         var consecutiveAlignmentFuel =
                 IntStream.rangeClosed(minPosition, maxPosition)
-                        .map(i ->
+                        .mapToLong(i ->
                                 positions.stream()
-                                        .mapToInt(
+                                        .mapToLong(
                                                 pos -> MathUtils.consecutiveSum(Math.abs(pos - i)))
                                         .sum())
                         .min()
