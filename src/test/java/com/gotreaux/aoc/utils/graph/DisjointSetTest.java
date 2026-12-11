@@ -181,6 +181,35 @@ class DisjointSetTest {
         assertEquals(List.of(4), sortedRanks(disjointSet));
     }
 
+    @Test
+    void connected() {
+        var disjointSet = new DisjointSet<>(List.of("A", "B", "C"));
+        disjointSet.union(edge("A", "B"));
+
+        assertTrue(disjointSet.connected("A", "A"));
+        assertTrue(disjointSet.connected("A", "B"));
+        assertFalse(disjointSet.connected("A", "C"));
+    }
+
+    @Test
+    void copy() {
+        var original = new DisjointSet<>(List.of("A", "B", "C", "D"));
+        original.union(edge("A", "B"));
+
+        var copy = original.copy();
+        copy.union(edge("B", "C"));
+        original.union(edge("C", "D"));
+
+        assertTrue(copy.connected("A", "C"));
+        assertFalse(copy.connected("A", "D"));
+        assertEquals(3, copy.getRank("A"));
+
+        assertFalse(original.connected("A", "C"));
+        assertTrue(original.connected("C", "D"));
+        assertEquals(2, original.getRank("A"));
+        assertEquals(2, original.getRank("C"));
+    }
+
     private static Edge<String> edge(String from, String to) {
         return new UnweightedEdge<>(from, to);
     }

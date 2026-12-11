@@ -19,4 +19,17 @@ public enum Direction {
     public static EnumSet<Direction> allOf() {
         return EnumSet.allOf(Direction.class);
     }
+
+    public Direction opposite() {
+        return switch (this) {
+            case NORTH -> SOUTH;
+            case SOUTH -> NORTH;
+            case EAST -> WEST;
+            case WEST -> EAST;
+            case SOUTHEAST -> NORTHWEST;
+            case SOUTHWEST -> NORTHEAST;
+            case NORTHEAST -> SOUTHWEST;
+            case NORTHWEST -> SOUTHEAST;
+        };
+    }
 }

@@ -14,7 +14,20 @@ public class DisjointSet<T> {
         elements.forEach(this::find);
     }
 
-    int getRank(T element) {
+    private DisjointSet(Map<T, T> parents, Map<T, Integer> ranks) {
+        this.parents.putAll(parents);
+        this.ranks.putAll(ranks);
+    }
+
+    public DisjointSet<T> copy() {
+        return new DisjointSet<>(parents, ranks);
+    }
+
+    public boolean connected(T left, T right) {
+        return find(left).equals(find(right));
+    }
+
+    public int getRank(T element) {
         return ranks.getOrDefault(find(element), 1);
     }
 
