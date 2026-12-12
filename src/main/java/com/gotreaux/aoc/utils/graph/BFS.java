@@ -2,6 +2,7 @@ package com.gotreaux.aoc.utils.graph;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.function.Function;
@@ -20,7 +21,11 @@ public class BFS<T> {
     }
 
     public Map<T, Integer> getDistances(T from) {
-        return search(from, null, Integer.MAX_VALUE);
+        return search(List.of(from), null, Integer.MAX_VALUE);
+    }
+
+    public Map<T, Integer> getDistances(Iterable<T> origins) {
+        return search(origins, null, Integer.MAX_VALUE);
     }
 
     public Map<T, Integer> getDistances(T from, int maxDepth) {
@@ -28,20 +33,23 @@ public class BFS<T> {
             throw new IllegalArgumentException("Max depth must be non-negative: " + maxDepth);
         }
 
-        return search(from, null, maxDepth);
+        return search(List.of(from), null, maxDepth);
     }
 
     public int getDistance(T from, T to) {
-        return search(from, to, Integer.MAX_VALUE).getOrDefault(to, -1);
+        return search(List.of(from), to, Integer.MAX_VALUE).getOrDefault(to, -1);
     }
 
-    private Map<T, Integer> search(T from, @Nullable T to, int maxDepth) {
+    private Map<T, Integer> search(Iterable<T> origins, @Nullable T to, int maxDepth) {
         Queue<T> queue = new ArrayDeque<>();
         Map<T, Integer> distances = new HashMap<>();
 
-        queue.add(from);
-        distances.put(from, 0);
-        if (from.equals(to)) {
+        for (var origin : origins) {
+            if (distances.putIfAbsent(origin, 0) == null) {
+                queue.add(origin);
+            }
+        }
+        if (to != null && distances.containsKey(to)) {
             return distances;
         }
 

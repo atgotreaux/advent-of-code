@@ -92,4 +92,19 @@ class BFSTest {
 
         assertThrows(IllegalArgumentException.class, () -> bfs.getDistances(0, -1));
     }
+
+    @Test
+    void getDistancesFromOrigins() {
+        var graph = new Graph<String>();
+        graph.addUndirectedEdge("A", "B");
+        graph.addUndirectedEdge("B", "C");
+        graph.addUndirectedEdge("C", "D");
+        graph.addUndirectedEdge("D", "E");
+        graph.addUndirectedEdge("X", "Y");
+
+        var bfs = new BFS<>(graph);
+        var distances = bfs.getDistances(List.of("A", "E"));
+
+        assertEquals(Map.of("A", 0, "B", 1, "C", 2, "D", 1, "E", 0), distances);
+    }
 }
