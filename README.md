@@ -13,7 +13,6 @@ This project is powered by [**Spring Boot**](https://spring.io/projects/spring-b
 
 ## Requirements
 
-* [**Maven 3.9.10+**](https://maven.apache.org/download.cgi)
 * [**Java 25**](https://jdk.java.net/25/)
 
 ## Installation
@@ -22,8 +21,8 @@ This project is powered by [**Spring Boot**](https://spring.io/projects/spring-b
 2. Confirm run configuration for the `com.gotreaux.aoc.Application` class ([IntelliJ](https://www.jetbrains.com/help/idea/run-debug-configuration.html) | [Eclipse](https://help.eclipse.org/latest/index.jsp?topic=%2Forg.eclipse.cdt.doc.user%2Ftasks%2Fcdt_t_new_run_config.htm) | [NetBeans](https://netbeans.apache.org/tutorial/main/kb/docs/java/quickstart/)).
 3. Build and run the project with Maven ([Spring Getting Started Guide](https://spring.io/guides/gs/maven/)).
    1. Use run configuration from Step 2, **OR**
-   2. Launch from the command line using the `mvn spring-boot:run` run goal, **OR**
-   3. Use `mvn clean package` to build a fat jar and invoke it using `java -jar advent-of-code.jar`.
+   2. Launch from the command line using the `./mvnw spring-boot:run` run goal, **OR**
+   3. Use `./mvnw clean package` to build a fat jar and invoke it using `java -jar target/advent-of-code.jar`.
 
 ## Running
 
@@ -117,4 +116,4 @@ Rerunning the command overwrites the stored answers. Answers are a snapshot of w
 
 The `PuzzleAnswersIT` integration test compares saved answers against solved puzzle output. Puzzles without saved answers are skipped.
 
-Integration tests can be run with `mvn test-compile failsafe:integration-test failsafe:verify`.
+Integration tests can be run with `./mvnw test-compile failsafe:integration-test failsafe:verify`.

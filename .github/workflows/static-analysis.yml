@@ -15,8 +15,8 @@ jobs:
           distribution: 'corretto'
           cache: 'maven'
       - name: Build with Maven
-        run: mvn -B -DskipTests package
+        run: ./mvnw -B -DskipTests package
       - name: SpotBugs analysis
-        run: mvn -B spotbugs:check
+        run: ./mvnw -B spotbugs:check
       - name: PMD analysis
-        run: mvn -B pmd:check
+        run: ./mvnw -B pmd:check
