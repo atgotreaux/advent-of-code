@@ -53,6 +53,20 @@ class CombinationsOfSumTest {
         assertEquals(expectedSize, expectedSumCount);
     }
 
+    @ParameterizedTest
+    @MethodSource("provideOfListWithSize")
+    void ofListWithSize(
+            VariableCombinationLength variableLength,
+            int combinationSize,
+            List<List<Integer>> expectedCombinations) {
+        var combinationsOfSum =
+                new CombinationsOfSum(25, variableLength, UniqueCombinationElements.YES);
+
+        var combinations = combinationsOfSum.of(List.of(20, 15, 10, 5, 5), combinationSize);
+
+        assertEquals(expectedCombinations, combinations);
+    }
+
     private static Stream<Arguments> provideOfInt() {
         return Stream.of(
                 Arguments.of(
@@ -73,5 +87,14 @@ class CombinationsOfSumTest {
                         UniqueCombinationElements.YES,
                         List.of(20, 15, 10, 5, 5),
                         4));
+    }
+
+    private static Stream<Arguments> provideOfListWithSize() {
+        return Stream.of(
+                Arguments.of(VariableCombinationLength.NO, 3, List.of(List.of(15, 5, 5))),
+                Arguments.of(
+                        VariableCombinationLength.YES,
+                        2,
+                        List.of(List.of(20, 5), List.of(20, 5), List.of(15, 10))));
     }
 }

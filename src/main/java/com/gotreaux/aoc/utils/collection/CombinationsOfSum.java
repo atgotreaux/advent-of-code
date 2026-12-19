@@ -38,7 +38,11 @@ public class CombinationsOfSum {
 
     public List<List<Integer>> of(List<Integer> addends) {
         int smallestAddend = addends.stream().min(Integer::compareTo).orElseThrow();
-        var combinationSize = sum / smallestAddend;
+
+        return of(addends, sum / smallestAddend);
+    }
+
+    public List<List<Integer>> of(List<Integer> addends, int combinationSize) {
         List<List<Integer>> combinations = new ArrayList<>();
 
         find(addends, new ArrayList<>(), combinations, combinationSize, sum);
