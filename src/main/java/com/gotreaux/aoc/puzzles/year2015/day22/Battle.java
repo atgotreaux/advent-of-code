@@ -3,6 +3,7 @@ package com.gotreaux.aoc.puzzles.year2015.day22;
 import com.gotreaux.aoc.utils.graph.Dijkstra;
 import com.gotreaux.aoc.utils.graph.edge.WeightedEdge;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -41,7 +42,7 @@ record Battle(Player player, Boss boss, Set<Effect> effects) {
             return List.of(new WeightedEdge<>(this, afterPlayerStart, 0));
         }
 
-        List<WeightedEdge<Battle>> rounds = new ArrayList<>();
+        Collection<WeightedEdge<Battle>> rounds = new ArrayList<>();
         for (var spell : Spell.values()) {
             if (!afterPlayerStart.canCast(spell)) {
                 continue;
@@ -53,7 +54,7 @@ record Battle(Player player, Boss boss, Set<Effect> effects) {
                 rounds.add(new WeightedEdge<>(this, afterBossTurn, spell.getCost()));
             }
         }
-        return rounds;
+        return List.copyOf(rounds);
     }
 
     Battle startPlayerTurn(Difficulty difficulty) {
