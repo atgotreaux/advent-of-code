@@ -3,15 +3,10 @@ package com.gotreaux.aoc.puzzles.year2024.day5;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import java.util.Collection;
-import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PrintQueuePuzzle extends Puzzle {
-
-    private static final Pattern RULE_PATTERN = Pattern.compile("^\\d+\\|\\d+$");
-    private static final Pattern UPDATE_PATTERN = Pattern.compile("\\d[\\d,]*+");
 
     protected PrintQueuePuzzle() {
         super(2024, 5);
@@ -19,19 +14,10 @@ public class PrintQueuePuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        Collection<String> input = inputReader.getInputList();
+        var groups = inputReader.getInputGroups();
 
-        Collection<PageOrderingRule> rules =
-                input.stream()
-                        .filter(line -> RULE_PATTERN.matcher(line).matches())
-                        .map(PageOrderingRule::of)
-                        .toList();
-
-        Collection<PageUpdate> pageUpdates =
-                input.stream()
-                        .filter(line -> UPDATE_PATTERN.matcher(line).matches())
-                        .map(PageUpdate::of)
-                        .toList();
+        var rules = groups.getFirst().stream().map(PageOrderingRule::of).toList();
+        var pageUpdates = groups.get(1).stream().map(PageUpdate::of).toList();
 
         var sumOfCorrectOrders =
                 pageUpdates.stream()

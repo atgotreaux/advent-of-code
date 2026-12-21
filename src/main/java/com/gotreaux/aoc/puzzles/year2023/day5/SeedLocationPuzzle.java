@@ -18,39 +18,21 @@ public class SeedLocationPuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
+        var groups = inputReader.getInputGroups();
+
         Collection<Long> seeds = new ArrayList<>();
         Collection<SeedRange> seedRanges = new ArrayList<>();
-
-        Collection<List<AlmanacRange>> maps = new ArrayList<>();
-        List<AlmanacRange> map = new ArrayList<>();
-
-        for (var line : inputReader.getInputList()) {
-            if (line.startsWith("seeds:")) {
-                var scanner = new Scanner(line.replace("seeds: ", ""));
-                while (scanner.hasNextLong()) {
-                    var seedStart = scanner.nextLong();
-                    var rangeLength = scanner.nextLong();
-                    seeds.add(seedStart);
-                    seeds.add(rangeLength);
-                    seedRanges.add(new SeedRange(seedStart, rangeLength));
-                }
-                scanner.close();
-            } else if (line.endsWith("map:")) {
-                if (!map.isEmpty()) {
-                    maps.add(map);
-                    map = new ArrayList<>();
-                }
-            } else if (!line.isEmpty() && Character.isDigit(line.charAt(0))) {
-                var scanner = new Scanner(line);
-                var destinationRangeStart = scanner.nextLong();
-                var sourceRangeStart = scanner.nextLong();
-                var rangeLength = scanner.nextLong();
-                scanner.close();
-
-                map.add(new AlmanacRange(destinationRangeStart, sourceRangeStart, rangeLength));
-            }
+        var seedScanner = new Scanner(groups.getFirst().getFirst().replace("seeds: ", ""));
+        while (seedScanner.hasNextLong()) {
+            var seedStart = seedScanner.nextLong();
+            var rangeLength = seedScanner.nextLong();
+            seeds.add(seedStart);
+            seeds.add(rangeLength);
+            seedRanges.add(new SeedRange(seedStart, rangeLength));
         }
-        maps.add(map);
+        seedScanner.close();
+
+        var maps = groups.stream().skip(1).map(SeedLocationPuzzle::parseMap).toList();
 
         var almanac = new Almanac(maps);
 
@@ -65,5 +47,19 @@ public class SeedLocationPuzzle extends Puzzle {
                         .orElseThrow();
 
         return new PuzzleOutput<>(lowestLocationNumber, lowestLocationNumberInRange);
+    }
+
+    private static List<AlmanacRange> parseMap(List<String> group) {
+        return group.stream().skip(1).map(SeedLocationPuzzle::parseRange).toList();
+    }
+
+    private static AlmanacRange parseRange(String line) {
+        var scanner = new Scanner(line);
+        var destinationRangeStart = scanner.nextLong();
+        var sourceRangeStart = scanner.nextLong();
+        var rangeLength = scanner.nextLong();
+        scanner.close();
+
+        return new AlmanacRange(destinationRangeStart, sourceRangeStart, rangeLength);
     }
 }

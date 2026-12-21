@@ -5,9 +5,7 @@ import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
 import com.gotreaux.aoc.utils.matrix.Matrix;
 import com.gotreaux.aoc.utils.matrix.provider.IntMatrixProvider;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,17 +17,19 @@ public class GiantSquidPuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var input = inputReader.getInputList();
+        var groups = inputReader.getInputGroups();
 
         var numbersDrawn =
-                Arrays.stream(input.getFirst().split(",")).mapToInt(Integer::parseInt).toArray();
+                Arrays.stream(groups.getFirst().getFirst().split(","))
+                        .mapToInt(Integer::parseInt)
+                        .toArray();
 
-        Collection<Board> boards = new ArrayList<>();
         var provider = new IntMatrixProvider();
-        for (var i = 2; i < input.size(); i += 6) {
-            var matrix = new Matrix<>(input.subList(i, i + 5), provider);
-            boards.add(new Board(matrix));
-        }
+        var boards =
+                groups.stream()
+                        .skip(1)
+                        .map(group -> new Board(new Matrix<>(group, provider)))
+                        .toList();
 
         var firstWinningScore = 0;
         var lastWinningScore = 0;

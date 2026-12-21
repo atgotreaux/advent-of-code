@@ -4,8 +4,6 @@ import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Map;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,22 +15,15 @@ public class CalorieCountingPuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var elfIndex = 0;
-        Map<Integer, Integer> elfCalorieCarriage = new HashMap<>();
+        var elfCalories =
+                inputReader.getInputGroups().stream()
+                        .map(group -> group.stream().mapToInt(Integer::parseInt).sum())
+                        .toList();
 
-        for (var line : inputReader.getInputList()) {
-            if (line.isBlank()) {
-                elfIndex++;
-            } else {
-                var calories = Integer.parseInt(line);
-                elfCalorieCarriage.merge(elfIndex, calories, Integer::sum);
-            }
-        }
-
-        int mostCalories = elfCalorieCarriage.values().stream().max(Integer::compare).orElseThrow();
+        int mostCalories = elfCalories.stream().max(Integer::compare).orElseThrow();
 
         int highestThreeCalories =
-                elfCalorieCarriage.values().stream()
+                elfCalories.stream()
                         .sorted(Comparator.reverseOrder())
                         .limit(3L)
                         .reduce(0, Integer::sum);

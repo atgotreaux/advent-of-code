@@ -14,10 +14,10 @@ public class RudolphMedicinePuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var input = inputReader.getInputList();
+        var groups = inputReader.getInputGroups();
 
-        var replacements = input.stream().limit(input.size() - 2).map(Replacement::of).toList();
-        var molecule = input.getLast();
+        var replacements = groups.getFirst().stream().map(Replacement::of).toList();
+        var molecule = groups.get(1).getFirst();
 
         var moleculeMachine = new MoleculeMachine(replacements, molecule);
 

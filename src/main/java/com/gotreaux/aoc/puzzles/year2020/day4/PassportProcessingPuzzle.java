@@ -25,28 +25,8 @@ public class PassportProcessingPuzzle extends Puzzle {
         var validator = factory.getValidator();
         Map<String, String> fields = new HashMap<>(8);
 
-        var input = inputReader.getInputList();
-        for (var i = 0; i <= input.size(); i++) {
-            var line = i == input.size() ? "" : input.get(i);
-            if (line.isEmpty()) {
-                var passport =
-                        new Passport(
-                                fields.getOrDefault("byr", ""),
-                                fields.getOrDefault("iyr", ""),
-                                fields.getOrDefault("eyr", ""),
-                                fields.getOrDefault("hgt", ""),
-                                fields.getOrDefault("hcl", ""),
-                                fields.getOrDefault("ecl", ""),
-                                fields.getOrDefault("pid", ""),
-                                fields.getOrDefault("cid", ""));
-                if (validator.validate(passport, RequiredFields.class).isEmpty()) {
-                    requiredFieldPassports++;
-                }
-                if (validator.validate(passport, ValidFields.class).isEmpty()) {
-                    validPassports++;
-                }
-                fields.clear();
-            } else {
+        for (var group : inputReader.getInputGroups()) {
+            for (var line : group) {
                 var scanner = new Scanner(line);
                 while (scanner.hasNext()) {
                     var field = scanner.next().split(":");
@@ -54,6 +34,24 @@ public class PassportProcessingPuzzle extends Puzzle {
                 }
                 scanner.close();
             }
+
+            var passport =
+                    new Passport(
+                            fields.getOrDefault("byr", ""),
+                            fields.getOrDefault("iyr", ""),
+                            fields.getOrDefault("eyr", ""),
+                            fields.getOrDefault("hgt", ""),
+                            fields.getOrDefault("hcl", ""),
+                            fields.getOrDefault("ecl", ""),
+                            fields.getOrDefault("pid", ""),
+                            fields.getOrDefault("cid", ""));
+            if (validator.validate(passport, RequiredFields.class).isEmpty()) {
+                requiredFieldPassports++;
+            }
+            if (validator.validate(passport, ValidFields.class).isEmpty()) {
+                validPassports++;
+            }
+            fields.clear();
         }
 
         return new PuzzleOutput<>(requiredFieldPassports, validPassports);
