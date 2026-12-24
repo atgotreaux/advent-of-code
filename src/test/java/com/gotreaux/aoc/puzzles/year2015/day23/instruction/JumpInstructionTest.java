@@ -3,6 +3,9 @@ package com.gotreaux.aoc.puzzles.year2015.day23.instruction;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.gotreaux.aoc.puzzles.year2015.day23.Register;
+import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -31,22 +34,23 @@ class JumpInstructionTest {
     @ParameterizedTest
     @MethodSource("provideAdvance")
     void advance(int instructionIndex, int offset, int expectedIndex) {
-        Instruction instruction = new JumpInstruction(offset);
-        var registers = Map.of("a", 0, "b", 200);
+        Instruction<Register> instruction = new JumpInstruction(offset);
+        var registers = Registers.ofEnum(Register.class, Map.of(Register.B, 200L));
 
         assertEquals(expectedIndex, instruction.advance(instructionIndex, registers));
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {0, 1, 2, 100})
-    void execute(int value) {
-        Instruction instruction = new JumpInstruction(1);
+    @ValueSource(longs = {0L, 1L, 2L, 100L})
+    void execute(long value) {
+        Instruction<Register> instruction = new JumpInstruction(1);
+        var registers =
+                Registers.ofEnum(Register.class, Map.of(Register.A, value, Register.B, 200L));
 
-        var registers = Map.of("a", value, "b", 200);
+        instruction.execute(registers);
 
-        var result = instruction.execute(registers);
-
-        assertEquals(registers, result);
+        assertEquals(value, registers.get(Register.A));
+        assertEquals(200L, registers.get(Register.B));
     }
 
     private static Stream<Arguments> provideAdvance() {

@@ -15,7 +15,7 @@ class RegisterPuzzleTest {
 
         var output = puzzle.solve(inputReader);
 
-        assertEquals(1, output.partOne());
+        assertEquals(1L, output.partOne());
     }
 
     @Test
@@ -26,6 +26,6 @@ class RegisterPuzzleTest {
 
         var output = puzzle.solve(inputReader);
 
-        assertEquals(10, output.partTwo());
+        assertEquals(10L, output.partTwo());
     }
 }

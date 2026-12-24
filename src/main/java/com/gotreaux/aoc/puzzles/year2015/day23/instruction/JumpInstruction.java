@@ -1,23 +1,19 @@
 package com.gotreaux.aoc.puzzles.year2015.day23.instruction;
 
-import java.util.Map;
+import com.gotreaux.aoc.puzzles.year2015.day23.Register;
+import com.gotreaux.aoc.utils.parse.Tokens;
+import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
 
-public record JumpInstruction(int offset) implements Instruction {
+public record JumpInstruction(int offset) implements Instruction<Register> {
 
     static final String LABEL = "jmp";
 
     static JumpInstruction of(String line) {
-        var parts = line.split(" ");
-        if (parts.length != 2) {
-            throw new IllegalArgumentException("Invalid instruction length: " + line);
-        }
-        if (!parts[0].equals(LABEL)) {
-            throw new IllegalArgumentException("Invalid instruction label: " + line);
-        }
+        var tokens = Tokens.splitExact(line, " ", 2);
+        tokens.requireToken(0, LABEL);
 
-        var offset = Integer.parseInt(parts[1]);
-
-        return new JumpInstruction(offset);
+        return new JumpInstruction(tokens.getInt(1));
     }
 
     public JumpInstruction {
@@ -27,12 +23,7 @@ public record JumpInstruction(int offset) implements Instruction {
     }
 
     @Override
-    public int advance(int instructionIndex, Map<String, Integer> registers) {
-        return instructionIndex + offset;
-    }
-
-    @Override
-    public Map<String, Integer> execute(Map<String, Integer> registers) {
-        return registers;
+    public int advance(int instructionPointer, Registers<Register> registers) {
+        return Math.addExact(instructionPointer, offset);
     }
 }

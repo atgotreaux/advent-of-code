@@ -19,12 +19,12 @@ class CathodeRayTubePuzzleTest {
 
         var output = puzzle.solve(inputReader);
 
-        assertEquals(13140, output.partOne());
+        assertEquals(13140L, output.partOne());
     }
 
     @ParameterizedTest
     @MethodSource("provideSignalStrength")
-    void signalStrength(int cycles, int expected) {
+    void signalStrength(int cycles, long expected) {
         InputReader inputReader = new ResourceInputReader<>(CathodeRayTubePuzzle.class);
 
         var input = inputReader.getInputList();
@@ -34,11 +34,11 @@ class CathodeRayTubePuzzleTest {
 
     private static Stream<Arguments> provideSignalStrength() {
         return Stream.of(
-                Arguments.of(20, 420),
-                Arguments.of(60, 1140),
-                Arguments.of(100, 1800),
-                Arguments.of(140, 2940),
-                Arguments.of(180, 2880),
-                Arguments.of(220, 3960));
+                Arguments.of(20, 420L),
+                Arguments.of(60, 1140L),
+                Arguments.of(100, 1800L),
+                Arguments.of(140, 2940L),
+                Arguments.of(180, 2880L),
+                Arguments.of(220, 3960L));
     }
 }

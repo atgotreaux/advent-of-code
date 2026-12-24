@@ -1,8 +1,12 @@
 package com.gotreaux.aoc.puzzles.year2015.day23.instruction;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.gotreaux.aoc.puzzles.year2015.day23.Register;
+import com.gotreaux.aoc.utils.vm.Instruction;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -11,10 +15,15 @@ class InstructionFactoryTest {
 
     @ParameterizedTest
     @MethodSource("provideOf")
-    void of(String line, Class<? extends Instruction> expectedClass) {
+    void of(String line, Class<? extends Instruction<Register>> expectedClass) {
         var instruction = InstructionFactory.of(line);
 
         assertInstanceOf(expectedClass, instruction);
+    }
+
+    @Test
+    void throwsIfUnknownInstruction() {
+        assertThrows(IllegalArgumentException.class, () -> InstructionFactory.of("nop a"));
     }
 
     private static Stream<Arguments> provideOf() {

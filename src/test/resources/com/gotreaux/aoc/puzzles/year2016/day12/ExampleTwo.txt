@@ -1,0 +1,3 @@
+jnz c 2
+cpy 41 a
+inc a

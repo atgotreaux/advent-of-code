@@ -20,4 +20,15 @@ enum ComparisonOperator implements LabeledEnum<String> {
     public String getLabel() {
         return label;
     }
+
+    boolean evaluate(long left, long right) {
+        return switch (this) {
+            case EQ -> left == right;
+            case NE -> left != right;
+            case LT -> left < right;
+            case GT -> left > right;
+            case LTE -> left <= right;
+            case GTE -> left >= right;
+        };
+    }
 }

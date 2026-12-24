@@ -4,6 +4,8 @@ import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
 import com.gotreaux.aoc.puzzles.year2015.day23.instruction.InstructionFactory;
+import com.gotreaux.aoc.utils.vm.VirtualMachine;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
@@ -15,14 +17,18 @@ public class OpeningTuringLockPuzzle extends Puzzle {
     }
 
     @Override
-    public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
+    public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
         var instructions = inputReader.getInputStream().map(InstructionFactory::of).toList();
 
-        var program = new Program(instructions);
+        var firstMachine = new VirtualMachine<>(instructions, Registers.ofEnum(Register.class));
+        firstMachine.run();
 
-        var firstResults = program.run(Map.of("a", 0, "b", 0));
-        var secondResults = program.run(Map.of("a", 1, "b", 0));
+        var secondMachine =
+                new VirtualMachine<>(
+                        instructions, Registers.ofEnum(Register.class, Map.of(Register.A, 1L)));
+        secondMachine.run();
 
-        return new PuzzleOutput<>(firstResults.get("b"), secondResults.get("b"));
+        return new PuzzleOutput<>(
+                firstMachine.getRegister(Register.B), secondMachine.getRegister(Register.B));
     }
 }

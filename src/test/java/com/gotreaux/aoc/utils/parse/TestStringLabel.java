@@ -1,14 +1,14 @@
-package com.gotreaux.aoc.puzzles.year2017.day8;
+package com.gotreaux.aoc.utils.parse;
 
 import com.gotreaux.aoc.utils.enums.LabeledEnum;
 
-enum Instruction implements LabeledEnum<String> {
+enum TestStringLabel implements LabeledEnum<String> {
     INCREASE("inc"),
     DECREASE("dec");
 
     private final String label;
 
-    Instruction(String label) {
+    TestStringLabel(String label) {
         this.label = label;
     }
 

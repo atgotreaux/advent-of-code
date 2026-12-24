@@ -16,6 +16,6 @@ class HandheldHaltingPuzzleTest {
 
         var output = puzzle.solve(inputReader);
 
-        assertEquals(5, output.partOne());
+        assertEquals(5L, output.partOne());
     }
 }

@@ -1,33 +1,23 @@
 package com.gotreaux.aoc.puzzles.year2015.day23.instruction;
 
-import java.util.Map;
-import java.util.stream.Collectors;
+import com.gotreaux.aoc.puzzles.year2015.day23.Register;
+import com.gotreaux.aoc.utils.parse.Tokens;
+import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
 
-public record IncrementInstruction(String register) implements Instruction {
+public record IncrementInstruction(Register register) implements Instruction<Register> {
 
     static final String LABEL = "inc";
 
     static IncrementInstruction of(String line) {
-        var parts = line.split(" ");
-        if (parts.length != 2) {
-            throw new IllegalArgumentException("Invalid instruction length: " + line);
-        }
-        if (!parts[0].equals(LABEL)) {
-            throw new IllegalArgumentException("Invalid instruction label: " + line);
-        }
+        var tokens = Tokens.splitExact(line, " ", 2);
+        tokens.requireToken(0, LABEL);
 
-        return new IncrementInstruction(parts[1]);
+        return new IncrementInstruction(tokens.getCharEnum(1, Register.class));
     }
 
     @Override
-    public int advance(int instructionIndex, Map<String, Integer> registers) {
-        return instructionIndex + 1;
-    }
-
-    @Override
-    public Map<String, Integer> execute(Map<String, Integer> registers) {
-        return registers.entrySet().stream()
-                .map(e -> e.getKey().equals(register) ? Map.entry(e.getKey(), e.getValue() + 1) : e)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    public void execute(Registers<Register> registers) {
+        registers.increment(register);
     }
 }

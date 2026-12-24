@@ -1,24 +1,20 @@
 package com.gotreaux.aoc.puzzles.year2015.day23.instruction;
 
-import java.util.Map;
+import com.gotreaux.aoc.puzzles.year2015.day23.Register;
+import com.gotreaux.aoc.utils.parse.Tokens;
+import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
 
-public record JumpIfOneInstruction(String register, int offset) implements Instruction {
+public record JumpIfOneInstruction(Register register, int offset) implements Instruction<Register> {
 
     static final String LABEL = "jio";
 
     static JumpIfOneInstruction of(String line) {
-        var parts = line.split(" ");
-        if (parts.length != 3) {
-            throw new IllegalArgumentException("Invalid instruction length: " + line);
-        }
-        if (!parts[0].equals(LABEL)) {
-            throw new IllegalArgumentException("Invalid instruction label: " + line);
-        }
+        var tokens = Tokens.splitExact(line, " ", 3);
+        tokens.requireToken(0, LABEL);
 
-        var register = parts[1].substring(0, 1);
-        var offset = Integer.parseInt(parts[2]);
-
-        return new JumpIfOneInstruction(register, offset);
+        return new JumpIfOneInstruction(
+                tokens.parse(1, InstructionFactory::parseJumpRegister), tokens.getInt(2));
     }
 
     public JumpIfOneInstruction {
@@ -28,15 +24,9 @@ public record JumpIfOneInstruction(String register, int offset) implements Instr
     }
 
     @Override
-    public int advance(int instructionIndex, Map<String, Integer> registers) {
-        if (registers.get(register) == 1) {
-            return instructionIndex + offset;
-        }
-        return instructionIndex + 1;
-    }
-
-    @Override
-    public Map<String, Integer> execute(Map<String, Integer> registers) {
-        return registers;
+    public int advance(int instructionPointer, Registers<Register> registers) {
+        return registers.get(register) == 1L
+                ? Math.addExact(instructionPointer, offset)
+                : Math.incrementExact(instructionPointer);
     }
 }

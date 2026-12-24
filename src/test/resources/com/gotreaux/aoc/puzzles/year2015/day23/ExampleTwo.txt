@@ -1,0 +1,3 @@
+jio a, +2
+inc b
+inc b

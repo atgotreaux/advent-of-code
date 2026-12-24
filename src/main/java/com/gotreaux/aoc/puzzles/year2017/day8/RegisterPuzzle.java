@@ -3,9 +3,8 @@ package com.gotreaux.aoc.puzzles.year2017.day8;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import com.gotreaux.aoc.utils.enums.EnumUtils;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import com.gotreaux.aoc.utils.vm.VirtualMachine;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,48 +15,22 @@ public class RegisterPuzzle extends Puzzle {
     }
 
     @Override
-    public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var input = inputReader.getInputList();
+    public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
+        var instructions = inputReader.getInputStream().map(RegisterInstruction::of).toList();
 
-        var registers =
-                input.stream()
-                        .map(line -> line.split(" ")[0])
-                        .collect(Collectors.toMap(Function.identity(), _ -> 0, (x, _) -> x));
+        var initialRegisters = Registers.<String>ofMap();
+        instructions.forEach(instruction -> initialRegisters.set(instruction.target(), 0L));
 
-        var maxRegisterValue = Integer.MIN_VALUE;
-        for (var line : input) {
-            var instructionParts = line.split(" ");
-
-            var register = instructionParts[0];
-            var instruction = EnumUtils.of(Instruction.class, instructionParts[1]);
-            var amount = Integer.parseInt(instructionParts[2]);
-            var operandRegister = instructionParts[4];
-            var comparisonOperator = EnumUtils.of(ComparisonOperator.class, instructionParts[5]);
-            var comparisonValue = Integer.parseInt(instructionParts[6]);
-
-            var expressionResult =
-                    switch (comparisonOperator) {
-                        case EQ -> registers.get(operandRegister) == comparisonValue;
-                        case NE -> registers.get(operandRegister) != comparisonValue;
-                        case LT -> registers.get(operandRegister) < comparisonValue;
-                        case GT -> registers.get(operandRegister) > comparisonValue;
-                        case LTE -> registers.get(operandRegister) <= comparisonValue;
-                        case GTE -> registers.get(operandRegister) >= comparisonValue;
-                    };
-
-            if (expressionResult) {
-                var resultValue =
-                        switch (instruction) {
-                            case INCREASE -> registers.get(register) + amount;
-                            case DECREASE -> registers.get(register) - amount;
-                        };
-                maxRegisterValue = Math.max(maxRegisterValue, resultValue);
-                registers.put(register, resultValue);
-            }
+        var maxRegisterValue = Long.MIN_VALUE;
+        var machine = new VirtualMachine<>(instructions, initialRegisters);
+        while (machine.isRunning()) {
+            var instruction = instructions.get(machine.getInstructionPointer());
+            machine.step();
+            maxRegisterValue =
+                    Math.max(maxRegisterValue, machine.getRegister(instruction.target()));
         }
 
-        int largestRegisterValue =
-                registers.values().stream().max(Integer::compareTo).orElseThrow();
+        var largestRegisterValue = machine.getRegisterValues().max().orElseThrow();
 
         return new PuzzleOutput<>(largestRegisterValue, maxRegisterValue);
     }

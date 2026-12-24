@@ -3,45 +3,55 @@ package com.gotreaux.aoc.puzzles.year2022.day10;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import java.util.List;
-import java.util.stream.IntStream;
+import com.gotreaux.aoc.puzzles.year2022.day10.instruction.InstructionFactory;
+import com.gotreaux.aoc.utils.vm.VirtualMachine;
+import com.gotreaux.aoc.utils.vm.registers.Registers;
+import java.util.Collection;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CathodeRayTubePuzzle extends Puzzle {
+
+    private static final int FIRST_SAMPLE_CYCLE = 20;
+    private static final int SAMPLE_INTERVAL = 40;
+    private static final int MAX_SAMPLE_CYCLE = 220;
 
     public CathodeRayTubePuzzle() {
         super(2022, 10);
     }
 
     @Override
-    public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var input = inputReader.getInputList();
+    public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
+        var instructions = inputReader.getInputStream().flatMap(InstructionFactory::of).toList();
 
-        var sumOfSignalStrengths =
-                IntStream.rangeClosed(0, 5).map(i -> getSignalStrength(input, i * 40 + 20)).sum();
+        var machine =
+                new VirtualMachine<>(
+                        instructions, Registers.ofEnum(Register.class, Map.of(Register.X, 1L)));
 
-        return new PuzzleOutput<>(sumOfSignalStrengths, 0);
-    }
-
-    static int getSignalStrength(List<String> input, int cycles) {
-        var wait = false;
-        var instructionIndex = 0;
-        var x = 1;
-
-        for (var cycleIndex = 1; cycleIndex < cycles; cycleIndex++) {
-            var instruction = input.get(instructionIndex);
-            if ("noop".equals(instruction)) {
-                instructionIndex++;
-            } else if (instruction.startsWith("addx")) {
-                if (wait) {
-                    x += Integer.parseInt(instruction.substring(5));
-                    instructionIndex++;
-                }
-                wait = !wait;
+        var sumOfSignalStrengths = 0L;
+        while (machine.isRunning()) {
+            var cycle = machine.getInstructionPointer() + 1;
+            if (cycle <= MAX_SAMPLE_CYCLE && cycle % SAMPLE_INTERVAL == FIRST_SAMPLE_CYCLE) {
+                sumOfSignalStrengths =
+                        Math.addExact(
+                                sumOfSignalStrengths,
+                                Math.multiplyExact(cycle, machine.getRegister(Register.X)));
             }
+            machine.step();
         }
 
-        return x * cycles;
+        return new PuzzleOutput<>(sumOfSignalStrengths, 0L);
+    }
+
+    static long getSignalStrength(Collection<String> input, int cycles) {
+        var instructions = input.stream().flatMap(InstructionFactory::of).toList();
+
+        var machine =
+                new VirtualMachine<>(
+                        instructions, Registers.ofEnum(Register.class, Map.of(Register.X, 1L)));
+        machine.runUntil(vm -> vm.getInstructionPointer() == cycles - 1);
+
+        return Math.multiplyExact(cycles, machine.getRegister(Register.X));
     }
 }
