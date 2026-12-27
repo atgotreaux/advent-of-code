@@ -3,9 +3,7 @@ package com.gotreaux.aoc.puzzles.year2016.day5;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import java.nio.charset.Charset;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import com.gotreaux.aoc.utils.crypto.Hasher;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
@@ -21,32 +19,26 @@ public class ChessGamePuzzle extends Puzzle {
     @Override
     public PuzzleOutput<String, String> solve(InputReader inputReader) {
         var doorID = inputReader.getInputString();
+        var hasher = Hasher.md5();
 
         var nextCharBuilder = new StringBuilder(8);
         Map<Integer, Integer> positionPasswordMapping = new HashMap<>();
 
-        try {
-            var md = MessageDigest.getInstance("MD5");
-            var number = 0;
-            while (nextCharBuilder.length() < 8 || positionPasswordMapping.size() < 8) {
-                var input = doorID + number;
-                md.update(input.getBytes(Charset.defaultCharset()));
-                var hash = HexFormat.of().formatHex(md.digest());
+        var number = 0;
+        while (nextCharBuilder.length() < 8 || positionPasswordMapping.size() < 8) {
+            var hash = hasher.hash(doorID + number);
 
-                if (hash.startsWith("00000")) {
-                    if (nextCharBuilder.length() < 8) {
-                        nextCharBuilder.append(hash.charAt(5));
-                    }
-                    var hexIndex = HexFormat.fromHexDigit(hash.codePointAt(5));
-                    if (positionPasswordMapping.size() < 8 && hexIndex < 8) {
-                        positionPasswordMapping.putIfAbsent(hexIndex, hash.codePointAt(6));
-                    }
+            if (hash.startsWith("00000")) {
+                if (nextCharBuilder.length() < 8) {
+                    nextCharBuilder.append(hash.charAt(5));
                 }
-
-                number++;
+                var hexIndex = HexFormat.fromHexDigit(hash.codePointAt(5));
+                if (positionPasswordMapping.size() < 8 && hexIndex < 8) {
+                    positionPasswordMapping.putIfAbsent(hexIndex, hash.codePointAt(6));
+                }
             }
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("MD5 algorithm not found", e);
+
+            number++;
         }
 
         var nextPositionPassword =
