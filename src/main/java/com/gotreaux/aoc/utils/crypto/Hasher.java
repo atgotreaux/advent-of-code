@@ -16,17 +16,16 @@ public final class Hasher {
         return new Hasher(MD5);
     }
 
-    private final MessageDigest digest;
+    private final String algorithm;
 
     public Hasher(String algorithm) {
-        try {
-            digest = MessageDigest.getInstance(algorithm);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("%s algorithm not found".formatted(algorithm), e);
-        }
+        createDigest(algorithm);
+        this.algorithm = algorithm;
     }
 
     public String hash(String input) {
+        var digest = createDigest(algorithm);
+
         var bytes = digest.digest(input.getBytes(StandardCharsets.UTF_8));
 
         return HEX_FORMAT.formatHex(bytes);
@@ -37,6 +36,7 @@ public final class Hasher {
             throw new IllegalArgumentException("Rounds must be positive: %d".formatted(rounds));
         }
 
+        var digest = createDigest(algorithm);
         var bytes = digest.digest(input.getBytes(StandardCharsets.UTF_8));
         var hex = new byte[bytes.length << 1];
 
@@ -51,6 +51,14 @@ public final class Hasher {
         }
 
         return HEX_FORMAT.formatHex(bytes);
+    }
+
+    private static MessageDigest createDigest(String algorithm) {
+        try {
+            return MessageDigest.getInstance(algorithm);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("%s algorithm not found".formatted(algorithm), e);
+        }
     }
 
     private static void encodeHex(byte[] bytes, byte[] hex) {
