@@ -141,11 +141,12 @@ class SeedPuzzleCommand {
                     locale);
         }
 
-        var input = response.body();
-        if (input == null || input.isEmpty()) {
+        var body = response.body();
+        if (body == null || body.isBlank()) {
             return messageSource.getMessage(
                     "puzzle.command.seed.empty-response", new Object[] {url}, locale);
         }
+        var input = body.stripTrailing();
 
         Collection<String> successfulTargets = new ArrayList<>(inputWriters.size());
         for (var entry : inputWriters.entrySet()) {

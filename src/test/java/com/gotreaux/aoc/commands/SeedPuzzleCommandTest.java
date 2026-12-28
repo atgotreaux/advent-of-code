@@ -289,6 +289,52 @@ class SeedPuzzleCommandTest {
 
     @Test
     @DirtiesContext
+    void stripsTrailingWhitespace(@Autowired ShellTestClient client) throws Exception {
+        var generator = RandomGenerator.getDefault();
+        var puzzle = puzzleRegistry.getRandomPuzzle();
+
+        var sessionBytes = new byte[generator.nextInt(0, 10)];
+        generator.nextBytes(sessionBytes);
+
+        var md = MessageDigest.getInstance("SHA-512");
+        md.update(sessionBytes);
+        var session = HexFormat.of().formatHex(md.digest());
+
+        var input = "  " + RandomString.make(10);
+
+        HttpResponse<String> mockResponse = Mockito.mock();
+        Mockito.when(mockResponse.statusCode()).thenReturn(HttpURLConnection.HTTP_OK);
+        Mockito.when(mockResponse.body()).thenReturn(input + " \t\n");
+        Mockito.when(httpClient.send(ArgumentMatchers.any(), ArgumentMatchers.any()))
+                .thenAnswer(_ -> mockResponse);
+
+        var screen =
+                client.sendCommand(
+                        SeedPuzzleCommand.COMMAND_NAME
+                                + " -y "
+                                + puzzle.getYear()
+                                + " -d "
+                                + puzzle.getDay()
+                                + " -s "
+                                + session);
+
+        await().atMost(2, TimeUnit.SECONDS)
+                .untilAsserted(() ->
+                        ShellAssertions.assertThat(screen)
+                                .containsText("Successfully seeded input to targets"));
+
+        Mockito.verify(httpClient).send(ArgumentMatchers.any(), ArgumentMatchers.any());
+        Mockito.verify(mockResponse).statusCode();
+        Mockito.verify(mockResponse).body();
+
+        InputReader inputReader = new DatabaseInputReader(puzzleService, puzzle);
+
+        assertEquals(input, inputReader.getInputString());
+        assertEquals(1L, puzzleRepository.count());
+    }
+
+    @Test
+    @DirtiesContext
     void writesToDatabase(@Autowired ShellTestClient client) throws Exception {
         var generator = RandomGenerator.getDefault();
         var puzzle = puzzleRegistry.getRandomPuzzle();

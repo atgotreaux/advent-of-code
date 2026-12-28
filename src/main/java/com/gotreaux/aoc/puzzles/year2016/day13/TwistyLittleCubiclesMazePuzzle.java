@@ -19,7 +19,7 @@ public class TwistyLittleCubiclesMazePuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var favoriteNumber = Integer.parseInt(inputReader.getInputString().strip());
+        var favoriteNumber = Integer.parseInt(inputReader.getInputString());
 
         var maze = new CubicleMaze(favoriteNumber);
 

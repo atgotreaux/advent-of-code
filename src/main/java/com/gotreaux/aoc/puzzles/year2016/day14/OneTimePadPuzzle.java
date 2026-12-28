@@ -19,7 +19,7 @@ public class OneTimePadPuzzle extends Puzzle {
 
     @Override
     public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var salt = inputReader.getInputString().strip();
+        var salt = inputReader.getInputString();
         var hasher = Hasher.md5();
 
         var standardPad = new OneTimePad(index -> hasher.hash(salt + index), LOOKAHEAD_WINDOW);

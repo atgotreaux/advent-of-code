@@ -17,7 +17,7 @@ public class GiftShopPuzzle extends Puzzle {
     @Override
     public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
         var productRanges =
-                Arrays.stream(inputReader.getInputString().trim().split(","))
+                Arrays.stream(inputReader.getInputString().split(","))
                         .map(ProductRange::of)
                         .toList();
 
