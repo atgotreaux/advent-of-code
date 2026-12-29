@@ -1,5 +1,7 @@
 package com.gotreaux.aoc.utils.cartesian;
 
+import com.gotreaux.aoc.utils.math.HashUtils;
+
 public record Point(int x, int y) {
 
     public static final Point ORIGIN = new Point(0, 0);
@@ -33,5 +35,23 @@ public record Point(int x, int y) {
             case EAST -> new Point(x + units, y);
             case WEST -> new Point(x - units, y);
         };
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof Point point)) {
+            return false;
+        }
+
+        return x == point.x() && y == point.y();
+    }
+
+    @Override
+    public int hashCode() {
+        return HashUtils.hash(x, y);
     }
 }

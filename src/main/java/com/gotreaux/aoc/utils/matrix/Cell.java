@@ -1,5 +1,7 @@
 package com.gotreaux.aoc.utils.matrix;
 
+import com.gotreaux.aoc.utils.math.HashUtils;
+
 public record Cell(int row, int col) {
 
     public Cell move(Direction direction) {
@@ -13,5 +15,23 @@ public record Cell(int row, int col) {
             case NORTHEAST -> new Cell(row - 1, col + 1);
             case NORTHWEST -> new Cell(row - 1, col - 1);
         };
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof Cell cell)) {
+            return false;
+        }
+
+        return row == cell.row() && col == cell.col();
+    }
+
+    @Override
+    public int hashCode() {
+        return HashUtils.hash(row, col);
     }
 }

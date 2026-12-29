@@ -2,7 +2,12 @@ package com.gotreaux.aoc.utils.matrix;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -13,6 +18,35 @@ class CellTest {
     @MethodSource("provideMove")
     void move(Cell cell, Direction direction, Cell expected) {
         assertEquals(expected, cell.move(direction));
+    }
+
+    @RepeatedTest(5)
+    void hashCodeMatchesEquals() {
+        var generator = RandomGenerator.getDefault();
+        var row = generator.nextInt(-1000, 1000);
+        var col = generator.nextInt(-1000, 1000);
+
+        var first = new Cell(row, col);
+        var second = new Cell(row, col);
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    @Test
+    void distinctHashCodesOnDenseGrid() {
+        var min = -200;
+        var max = 200;
+        var side = max - min + 1;
+        Collection<Integer> hashes = new HashSet<>(side * side);
+
+        for (var row = min; row <= max; row++) {
+            for (var col = min; col <= max; col++) {
+                hashes.add(new Cell(row, col).hashCode());
+            }
+        }
+
+        assertEquals(side * side, hashes.size());
     }
 
     private static Stream<Arguments> provideMove() {

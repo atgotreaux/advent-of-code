@@ -3,9 +3,12 @@ package com.gotreaux.aoc.utils.cartesian;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -134,6 +137,35 @@ class PointTest {
 
         assertEquals(
                 new Point(point.x() - units, point.y()), point.move(CardinalDirection.WEST, units));
+    }
+
+    @RepeatedTest(5)
+    void hashCodeMatchesEquals() {
+        var generator = RandomGenerator.getDefault();
+        var x = generator.nextInt(-1000, 1000);
+        var y = generator.nextInt(-1000, 1000);
+
+        var first = new Point(x, y);
+        var second = new Point(x, y);
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    @Test
+    void distinctHashCodesOnDenseGrid() {
+        var min = -200;
+        var max = 200;
+        var side = max - min + 1;
+        Collection<Integer> hashes = new HashSet<>(side * side);
+
+        for (var x = min; x <= max; x++) {
+            for (var y = min; y <= max; y++) {
+                hashes.add(new Point(x, y).hashCode());
+            }
+        }
+
+        assertEquals(side * side, hashes.size());
     }
 
     private static Stream<Arguments> provideOf() {
