@@ -1,6 +1,7 @@
 package com.gotreaux.aoc.utils.math;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +28,18 @@ class MathUtilsTest {
         assertEquals(expectedSum, MathUtils.consecutiveSum(x));
     }
 
+    @ParameterizedTest
+    @MethodSource("provideFloorPower")
+    void floorPower(long value, long base, long expectedPower) {
+        assertEquals(expectedPower, MathUtils.floorPower(value, base));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideThrowsIfInvalidFloorPower")
+    void throwsIfInvalidFloorPower(long value, long base) {
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.floorPower(value, base));
+    }
+
     private static Stream<Arguments> provideLcm() {
         return Stream.of(
                 Arguments.of(4L, 6L, 12L),
@@ -51,5 +64,24 @@ class MathUtilsTest {
                 Arguments.of(5L, 15L),
                 Arguments.of(9L, 45L),
                 Arguments.of(100_000L, 5_000_050_000L));
+    }
+
+    private static Stream<Arguments> provideFloorPower() {
+        return Stream.of(
+                Arguments.of(1L, 2L, 1L),
+                Arguments.of(7L, 2L, 4L),
+                Arguments.of(8L, 2L, 8L),
+                Arguments.of(1L, 3L, 1L),
+                Arguments.of(8L, 3L, 3L),
+                Arguments.of(9L, 3L, 9L));
+    }
+
+    private static Stream<Arguments> provideThrowsIfInvalidFloorPower() {
+        return Stream.of(
+                Arguments.of(0L, 3L),
+                Arguments.of(-1L, 3L),
+                Arguments.of(9L, 1L),
+                Arguments.of(9L, 0L),
+                Arguments.of(9L, -3L));
     }
 }

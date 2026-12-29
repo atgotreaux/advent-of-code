@@ -15,4 +15,19 @@ public final class MathUtils {
     public static long consecutiveSum(long x) {
         return Math.multiplyExact(x, Math.addExact(x, 1L)) / 2L;
     }
+
+    public static long floorPower(long value, long base) {
+        if (value < 1L) {
+            throw new IllegalArgumentException("Value must be positive");
+        }
+        if (base < 2L) {
+            throw new IllegalArgumentException("Base must be at least two");
+        }
+
+        var power = 1L;
+        while (power <= value / base) {
+            power *= base;
+        }
+        return power;
+    }
 }
