@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class SecureContainerPuzzleTest {
     @ParameterizedTest
     @MethodSource("provideValidPasswords")
-    void validPasswords(String input, int expected) {
+    void validPasswords(String input, long expected) {
         InputReader inputReader = new StringInputReader(input);
 
         var puzzle = new SecureContainerPuzzle();
@@ -24,7 +24,7 @@ class SecureContainerPuzzleTest {
 
     @ParameterizedTest
     @MethodSource("provideValidPasswordsNoLargerGroups")
-    void validPasswordsNoLargerGroups(String input, int expected) {
+    void validPasswordsNoLargerGroups(String input, long expected) {
         InputReader inputReader = new StringInputReader(input);
 
         var puzzle = new SecureContainerPuzzle();
@@ -36,15 +36,15 @@ class SecureContainerPuzzleTest {
 
     private static Stream<Arguments> provideValidPasswords() {
         return Stream.of(
-                Arguments.of("111111-111111", 1),
-                Arguments.of("223450-223450", 0),
-                Arguments.of("123789-123789", 0));
+                Arguments.of("111111-111111", 1L),
+                Arguments.of("223450-223450", 0L),
+                Arguments.of("123789-123789", 0L));
     }
 
     private static Stream<Arguments> provideValidPasswordsNoLargerGroups() {
         return Stream.of(
-                Arguments.of("112233-112233", 1),
-                Arguments.of("123444-123444", 0),
-                Arguments.of("111122-111122", 1));
+                Arguments.of("112233-112233", 1L),
+                Arguments.of("123444-123444", 0L),
+                Arguments.of("111122-111122", 1L));
     }
 }

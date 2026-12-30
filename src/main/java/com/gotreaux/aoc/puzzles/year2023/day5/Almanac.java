@@ -1,27 +1,22 @@
 package com.gotreaux.aoc.puzzles.year2023.day5;
 
+import com.gotreaux.aoc.utils.range.RangeSet;
 import java.util.Collection;
 import java.util.List;
 
-class Almanac {
-    private final List<List<AlmanacRange>> maps;
+record Almanac(Iterable<AlmanacMap> maps) {
 
-    Almanac(Collection<List<AlmanacRange>> maps) {
-        this.maps = List.copyOf(maps);
+    static Almanac of(Collection<List<String>> groups) {
+        return new Almanac(groups.stream().map(AlmanacMap::of).toList());
     }
 
-    long convert(long seed) {
-        var value = seed;
+    RangeSet locationsOf(RangeSet seeds) {
+        var numbers = seeds;
 
         for (var map : maps) {
-            for (var range : map) {
-                if (range.isWithinRange(value)) {
-                    value = range.getDestinationValue(value);
-                    break;
-                }
-            }
+            numbers = map.destinationsOf(numbers);
         }
 
-        return value;
+        return numbers;
     }
 }

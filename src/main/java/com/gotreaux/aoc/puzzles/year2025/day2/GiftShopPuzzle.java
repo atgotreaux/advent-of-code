@@ -3,7 +3,9 @@ package com.gotreaux.aoc.puzzles.year2025.day2;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
+import com.gotreaux.aoc.utils.range.Range;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.function.LongPredicate;
 import org.springframework.stereotype.Component;
 
@@ -17,27 +19,14 @@ public class GiftShopPuzzle extends Puzzle {
     @Override
     public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
         var productRanges =
-                Arrays.stream(inputReader.getInputString().split(","))
-                        .map(ProductRange::of)
-                        .toList();
+                Arrays.stream(inputReader.getInputString().split(",")).map(Range::of).toList();
 
-        LongPredicate repeatsExactlyTwice = new SequenceRepeatsExactlyTwice();
-        LongPredicate repeatsAtLeastTwice = new SequenceRepeatsAtLeastTwice();
+        return new PuzzleOutput<>(
+                sumOfInvalidIds(productRanges, new SequenceRepeatsExactlyTwice()),
+                sumOfInvalidIds(productRanges, new SequenceRepeatsAtLeastTwice()));
+    }
 
-        var sumOfIdsRepeatingTwice =
-                productRanges.stream()
-                        .flatMap(productRange ->
-                                productRange.findInvalidIds(repeatsExactlyTwice).stream())
-                        .mapToLong(Long::longValue)
-                        .sum();
-
-        var sumOfIdsRepeatingAtLeastTwice =
-                productRanges.stream()
-                        .flatMap(productRange ->
-                                productRange.findInvalidIds(repeatsAtLeastTwice).stream())
-                        .mapToLong(Long::longValue)
-                        .sum();
-
-        return new PuzzleOutput<>(sumOfIdsRepeatingTwice, sumOfIdsRepeatingAtLeastTwice);
+    private static long sumOfInvalidIds(Collection<Range> productRanges, LongPredicate invalid) {
+        return productRanges.stream().flatMapToLong(Range::stream).filter(invalid).sum();
     }
 }

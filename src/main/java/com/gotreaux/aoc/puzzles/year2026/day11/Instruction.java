@@ -1,6 +1,8 @@
 package com.gotreaux.aoc.puzzles.year2026.day11;
 
 import com.gotreaux.aoc.utils.enums.EnumUtils;
+import com.gotreaux.aoc.utils.range.Range;
+import java.util.List;
 import java.util.function.LongUnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -43,17 +45,20 @@ record Instruction(Operation operation, long operand, @Nullable Condition condit
     }
 
     @Override
-    public long applyAsLong(long acc) {
-        return condition == null || condition.test(acc) ? operation.apply(acc, operand) : acc;
+    public long applyAsLong(long operand) {
+        return condition == null || condition.test(operand)
+                ? operation.apply(operand, this.operand)
+                : operand;
     }
 
-    Stream<Interval> preimage(Interval outputs) {
+    List<Range> preimage(Range outputs) {
         if (condition == null) {
-            return Stream.of(operation.invert(outputs, operand));
+            return List.of(operation.invert(outputs, operand));
         }
 
         var transformed = condition.satisfying(operation.invert(outputs, operand));
         var untouched = condition.violating(outputs);
-        return Stream.concat(transformed.stream(), untouched.stream());
+
+        return Stream.concat(transformed.stream(), untouched.stream()).toList();
     }
 }

@@ -1,6 +1,7 @@
 package com.gotreaux.aoc.puzzles.year2026.day11;
 
 import com.gotreaux.aoc.utils.enums.LabeledEnum;
+import com.gotreaux.aoc.utils.range.Range;
 import java.util.Optional;
 
 enum Comparison implements LabeledEnum<String> {
@@ -25,17 +26,17 @@ enum Comparison implements LabeledEnum<String> {
         };
     }
 
-    Optional<Interval> satisfying(Interval interval, long threshold) {
+    Optional<Range> satisfying(Range range, long threshold) {
         return switch (this) {
-            case LESS_THAN -> interval.atMost(Math.subtractExact(threshold, 1L));
-            case GREATER_THAN -> interval.atLeast(Math.addExact(threshold, 1L));
+            case LESS_THAN -> range.atMost(Math.subtractExact(threshold, 1L));
+            case GREATER_THAN -> range.atLeast(Math.addExact(threshold, 1L));
         };
     }
 
-    Optional<Interval> violating(Interval interval, long threshold) {
+    Optional<Range> violating(Range range, long threshold) {
         return switch (this) {
-            case LESS_THAN -> interval.atLeast(threshold);
-            case GREATER_THAN -> interval.atMost(threshold);
+            case LESS_THAN -> range.atLeast(threshold);
+            case GREATER_THAN -> range.atMost(threshold);
         };
     }
 }

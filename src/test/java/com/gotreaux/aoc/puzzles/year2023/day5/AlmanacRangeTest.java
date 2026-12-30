@@ -1,92 +1,45 @@
 package com.gotreaux.aoc.puzzles.year2023.day5;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.random.RandomGenerator;
+import com.gotreaux.aoc.utils.range.Range;
+import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AlmanacRangeTest {
-    @Test
-    void throwsIfAlmanacRangeNonPositive() {
-        var generator = RandomGenerator.getDefault();
-        var negativeArgumentIndex = generator.nextInt(1, 4);
-        var destinationRangeStart =
-                negativeArgumentIndex == 1
-                        ? -Math.abs(generator.nextLong())
-                        : Math.abs(generator.nextLong());
-        var sourceRangeStart =
-                negativeArgumentIndex == 2
-                        ? -Math.abs(generator.nextLong())
-                        : Math.abs(generator.nextLong());
-        var rangeLength =
-                negativeArgumentIndex == 3
-                        ? -Math.abs(generator.nextLong())
-                        : Math.abs(generator.nextLong());
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new AlmanacRange(destinationRangeStart, sourceRangeStart, rangeLength));
+    @Test
+    void of() {
+        assertEquals(new AlmanacRange(new Range(50L, 97L), 2L), AlmanacRange.of("52 50 48"));
     }
 
-    @Test
-    void sourceValueWithinRange() {
-        var generator = RandomGenerator.getDefault();
-
-        var sourceRangeStart = generator.nextLong(0L, 1000L);
-        var rangeLength = generator.nextLong(1L, 1000L);
-
-        var range = new AlmanacRange(generator.nextLong(1L, 1000L), sourceRangeStart, rangeLength);
-
-        var withinRange = generator.nextLong(sourceRangeStart, sourceRangeStart + rangeLength - 1L);
-
-        assertTrue(range.isWithinRange(withinRange));
+    @ParameterizedTest
+    @ValueSource(strings = {"", "52 50", "52 50 48 1", "52 50 0", "52 50 -1", "a b c"})
+    void throwsIfInvalidLine(String line) {
+        assertThrows(IllegalArgumentException.class, () -> AlmanacRange.of(line));
     }
 
-    @Test
-    void sourceValueNotWithinRange() {
-        var generator = RandomGenerator.getDefault();
+    @ParameterizedTest
+    @MethodSource("provideShiftOverlap")
+    void shiftOverlap(Range sources, Optional<Range> expected) {
+        var range = AlmanacRange.of("100 10 5");
 
-        var sourceRangeStart = generator.nextLong(0L, 1000L);
-        var rangeLength = generator.nextLong(1L, 1000L);
-
-        var range = new AlmanacRange(generator.nextLong(1L, 1000L), sourceRangeStart, rangeLength);
-
-        var outOfRange = generator.nextLong(0L, sourceRangeStart);
-
-        assertFalse(range.isWithinRange(outOfRange));
+        assertEquals(expected, range.shiftOverlap(sources));
     }
 
-    @Test
-    void destinationValueWithinRange() {
-        var generator = RandomGenerator.getDefault();
-
-        var destinationRangeStart = generator.nextLong(0L, 1000L);
-        var sourceRangeStart = generator.nextLong(0L, 1000L);
-        var rangeLength = generator.nextLong(1L, 1000L);
-
-        var range = new AlmanacRange(destinationRangeStart, sourceRangeStart, rangeLength);
-
-        var sourceValue = generator.nextLong(sourceRangeStart, sourceRangeStart + rangeLength - 1L);
-        var offset = sourceValue - sourceRangeStart;
-
-        assertEquals(destinationRangeStart + offset, range.getDestinationValue(sourceValue));
-    }
-
-    @Test
-    void destinationValueNotWithinRange() {
-        var generator = RandomGenerator.getDefault();
-
-        var destinationRangeStart = generator.nextLong(0L, 1000L);
-        var sourceRangeStart = generator.nextLong(0L, 1000L);
-        var rangeLength = generator.nextLong(1L, 1000L);
-
-        var range = new AlmanacRange(destinationRangeStart, sourceRangeStart, rangeLength);
-
-        var outOfRange = generator.nextLong(sourceRangeStart);
-
-        assertEquals(outOfRange, range.getDestinationValue(outOfRange));
+    private static Stream<Arguments> provideShiftOverlap() {
+        return Stream.of(
+                Arguments.of(Range.of(9L), Optional.empty()),
+                Arguments.of(Range.of(10L), Optional.of(Range.of(100L))),
+                Arguments.of(Range.of(14L), Optional.of(Range.of(104L))),
+                Arguments.of(Range.of(15L), Optional.empty()),
+                Arguments.of(new Range(8L, 12L), Optional.of(new Range(100L, 102L))),
+                Arguments.of(new Range(8L, 20L), Optional.of(new Range(100L, 104L))));
     }
 }

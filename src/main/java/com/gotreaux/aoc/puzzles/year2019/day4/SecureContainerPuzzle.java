@@ -7,7 +7,7 @@ import static java.util.stream.Collectors.groupingBy;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import java.util.Scanner;
+import com.gotreaux.aoc.utils.range.Range;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
@@ -20,13 +20,7 @@ public class SecureContainerPuzzle extends Puzzle {
     }
 
     @Override
-    public PuzzleOutput<Integer, Integer> solve(InputReader inputReader) {
-        var scanner = new Scanner(inputReader.getInputString());
-        scanner.useDelimiter("-");
-        var start = scanner.nextInt();
-        var stop = scanner.nextInt();
-        scanner.close();
-
+    public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
         Predicate<String> adjacentDigits =
                 s ->
                         IntStream.range(0, s.length() - 1)
@@ -42,19 +36,14 @@ public class SecureContainerPuzzle extends Puzzle {
                                 .collect(groupingBy(identity(), counting()))
                                 .containsValue(2L);
 
-        var validPassword = adjacentDigits.and(increasingDigits);
-        var validPasswordNoLargerGroups = digitPair.and(increasingDigits);
+        var increasingPasswords =
+                Range.of(inputReader.getInputString()).stream()
+                        .mapToObj(Long::toString)
+                        .filter(increasingDigits)
+                        .toList();
 
-        var validPasswords = 0;
-        var validPasswordsNoLargerGroups = 0;
-        for (var i = start; i <= stop; i++) {
-            if (validPassword.test(Integer.toString(i))) {
-                validPasswords++;
-            }
-            if (validPasswordNoLargerGroups.test(Integer.toString(i))) {
-                validPasswordsNoLargerGroups++;
-            }
-        }
+        var validPasswords = increasingPasswords.stream().filter(adjacentDigits).count();
+        var validPasswordsNoLargerGroups = increasingPasswords.stream().filter(digitPair).count();
 
         return new PuzzleOutput<>(validPasswords, validPasswordsNoLargerGroups);
     }

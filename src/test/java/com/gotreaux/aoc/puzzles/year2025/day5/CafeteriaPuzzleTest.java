@@ -16,7 +16,7 @@ class CafeteriaPuzzleTest {
 
         var output = puzzle.solve(inputReader);
 
-        assertEquals(3, output.partOne());
+        assertEquals(3L, output.partOne());
     }
 
     @Test

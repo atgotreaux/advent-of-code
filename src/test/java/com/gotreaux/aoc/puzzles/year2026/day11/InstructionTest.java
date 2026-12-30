@@ -3,6 +3,7 @@ package com.gotreaux.aoc.puzzles.year2026.day11;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.gotreaux.aoc.utils.range.Range;
 import java.util.List;
 import java.util.function.LongUnaryOperator;
 import java.util.stream.Stream;
@@ -40,8 +41,8 @@ class InstructionTest {
 
     @ParameterizedTest
     @MethodSource("providePreimage")
-    void preimage(Instruction instruction, Interval outputs, List<Interval> expected) {
-        assertEquals(expected, instruction.preimage(outputs).toList());
+    void preimage(Instruction instruction, Range outputs, List<Range> expected) {
+        assertEquals(expected, instruction.preimage(outputs));
     }
 
     private static Stream<Arguments> provideOf() {
@@ -95,33 +96,33 @@ class InstructionTest {
         return Stream.of(
                 Arguments.of(
                         new Instruction(Operation.ADD, 10L, null),
-                        new Interval(20L, 30L),
-                        List.of(new Interval(10L, 20L))),
+                        new Range(20L, 30L),
+                        List.of(new Range(10L, 20L))),
                 Arguments.of(
                         new Instruction(Operation.SUBTRACT_FROM, 100L, null),
-                        new Interval(20L, 30L),
-                        List.of(new Interval(70L, 80L))),
+                        new Range(20L, 30L),
+                        List.of(new Range(70L, 80L))),
                 Arguments.of(
                         new Instruction(
                                 Operation.ADD, 10L, new Condition(Comparison.LESS_THAN, 100L)),
-                        new Interval(95L, 105L),
-                        List.of(new Interval(85L, 95L), new Interval(100L, 105L))),
+                        new Range(95L, 105L),
+                        List.of(new Range(85L, 95L), new Range(100L, 105L))),
                 Arguments.of(
                         new Instruction(
                                 Operation.ADD, 10L, new Condition(Comparison.LESS_THAN, 100L)),
-                        new Interval(50L, 60L),
-                        List.of(new Interval(40L, 50L))),
+                        new Range(50L, 60L),
+                        List.of(new Range(40L, 50L))),
                 Arguments.of(
                         new Instruction(
                                 Operation.ADD, 10L, new Condition(Comparison.LESS_THAN, 100L)),
-                        new Interval(120L, 130L),
-                        List.of(new Interval(120L, 130L))),
+                        new Range(120L, 130L),
+                        List.of(new Range(120L, 130L))),
                 Arguments.of(
                         new Instruction(
                                 Operation.SUBTRACT_FROM,
                                 200L,
                                 new Condition(Comparison.GREATER_THAN, 100L)),
-                        new Interval(80L, 95L),
-                        List.of(new Interval(105L, 120L), new Interval(80L, 95L))));
+                        new Range(80L, 95L),
+                        List.of(new Range(105L, 120L), new Range(80L, 95L))));
     }
 }

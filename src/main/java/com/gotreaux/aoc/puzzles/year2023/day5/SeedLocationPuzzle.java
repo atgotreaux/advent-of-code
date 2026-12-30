@@ -3,14 +3,20 @@ package com.gotreaux.aoc.puzzles.year2023.day5;
 import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
-import java.util.ArrayList;
+import com.gotreaux.aoc.utils.math.NumberUtils;
+import com.gotreaux.aoc.utils.parse.Tokens;
+import com.gotreaux.aoc.utils.range.Range;
+import com.gotreaux.aoc.utils.range.RangeSet;
+import com.gotreaux.aoc.utils.regex.PatternUtils;
 import java.util.Collection;
 import java.util.List;
-import java.util.Scanner;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 
 @Component
 public class SeedLocationPuzzle extends Puzzle {
+
+    private static final int SEED_RANGE_SIZE = 2;
 
     public SeedLocationPuzzle() {
         super(2023, 5);
@@ -20,46 +26,28 @@ public class SeedLocationPuzzle extends Puzzle {
     public PuzzleOutput<Long, Long> solve(InputReader inputReader) {
         var groups = inputReader.getInputGroups();
 
-        Collection<Long> seeds = new ArrayList<>();
-        Collection<SeedRange> seedRanges = new ArrayList<>();
-        var seedScanner = new Scanner(groups.getFirst().getFirst().replace("seeds: ", ""));
-        while (seedScanner.hasNextLong()) {
-            var seedStart = seedScanner.nextLong();
-            var rangeLength = seedScanner.nextLong();
-            seeds.add(seedStart);
-            seeds.add(rangeLength);
-            seedRanges.add(new SeedRange(seedStart, rangeLength));
-        }
-        seedScanner.close();
+        var seedLine = Tokens.splitExact(groups.getFirst().getFirst(), PatternUtils.COLON_SPACE, 2);
+        var seedNumbers = NumberUtils.collect(seedLine.get(1), PatternUtils.ANY_WHITESPACE);
 
-        var maps = groups.stream().skip(1).map(SeedLocationPuzzle::parseMap).toList();
+        var almanac = Almanac.of(groups.subList(1, groups.size()));
 
-        var almanac = new Almanac(maps);
-
-        long lowestLocationNumber =
-                seeds.stream().map(almanac::convert).min(Long::compare).orElseThrow();
-
-        var lowestLocationNumberInRange =
-                seedRanges.stream()
-                        .flatMapToLong(SeedRange::range)
-                        .map(almanac::convert)
-                        .min()
-                        .orElseThrow();
-
-        return new PuzzleOutput<>(lowestLocationNumber, lowestLocationNumberInRange);
+        return new PuzzleOutput<>(
+                lowestLocationNumber(almanac, parseSeeds(seedNumbers)),
+                lowestLocationNumber(almanac, parseSeedRanges(seedNumbers)));
     }
 
-    private static List<AlmanacRange> parseMap(List<String> group) {
-        return group.stream().skip(1).map(SeedLocationPuzzle::parseRange).toList();
+    private static RangeSet parseSeeds(Collection<Long> seedNumbers) {
+        return RangeSet.of(seedNumbers.stream().map(Range::of).toList());
     }
 
-    private static AlmanacRange parseRange(String line) {
-        var scanner = new Scanner(line);
-        var destinationRangeStart = scanner.nextLong();
-        var sourceRangeStart = scanner.nextLong();
-        var rangeLength = scanner.nextLong();
-        scanner.close();
+    private static RangeSet parseSeedRanges(List<Long> seedNumbers) {
+        return RangeSet.of(
+                IntStream.iterate(0, i -> i < seedNumbers.size(), i -> i + SEED_RANGE_SIZE)
+                        .mapToObj(i -> Range.ofSize(seedNumbers.get(i), seedNumbers.get(i + 1)))
+                        .toList());
+    }
 
-        return new AlmanacRange(destinationRangeStart, sourceRangeStart, rangeLength);
+    private static long lowestLocationNumber(Almanac almanac, RangeSet seeds) {
+        return almanac.locationsOf(seeds).min();
     }
 }
