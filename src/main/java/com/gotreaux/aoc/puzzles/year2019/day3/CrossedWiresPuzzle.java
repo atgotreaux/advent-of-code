@@ -30,7 +30,7 @@ public class CrossedWiresPuzzle extends Puzzle {
 
         var closestIntersectionDistance =
                 intersections.stream()
-                        .mapToInt(position -> Math.abs(position.x()) + Math.abs(position.y()))
+                        .mapToInt(position -> position.manhattanDistance(Point.ORIGIN))
                         .filter(i -> i > 0)
                         .min()
                         .orElseThrow();

@@ -139,6 +139,12 @@ class PointTest {
                 new Point(point.x() - units, point.y()), point.move(CardinalDirection.WEST, units));
     }
 
+    @ParameterizedTest
+    @MethodSource("provideManhattanDistance")
+    void manhattanDistance(Point point, Point other, int expected) {
+        assertEquals(expected, point.manhattanDistance(other));
+    }
+
     @RepeatedTest(5)
     void hashCodeMatchesEquals() {
         var generator = RandomGenerator.getDefault();
@@ -173,5 +179,12 @@ class PointTest {
                 Arguments.of("123,456", new Point(123, 456)),
                 Arguments.of("-2,+8", new Point(-2, 8)),
                 Arguments.of("+0,-0", Point.ORIGIN));
+    }
+
+    private static Stream<Arguments> provideManhattanDistance() {
+        return Stream.of(
+                Arguments.of(new Point(3, 4), new Point(3, 4), 0),
+                Arguments.of(new Point(1, 2), new Point(4, 7), 8),
+                Arguments.of(new Point(1, 2), new Point(-3, -4), 10));
     }
 }

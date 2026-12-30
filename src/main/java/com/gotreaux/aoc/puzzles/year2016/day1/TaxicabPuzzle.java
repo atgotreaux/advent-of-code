@@ -45,11 +45,11 @@ public class TaxicabPuzzle extends Puzzle {
             }
         }
 
-        var shortestPath = Math.abs(position.x()) + Math.abs(position.y());
+        var shortestPath = position.manhattanDistance(Point.ORIGIN);
 
         var firstDupPath = Integer.MAX_VALUE;
         if (firstDupPosition != null) {
-            firstDupPath = Math.abs(firstDupPosition.x()) + Math.abs(firstDupPosition.y());
+            firstDupPath = firstDupPosition.manhattanDistance(Point.ORIGIN);
         }
 
         return new PuzzleOutput<>(shortestPath, firstDupPath);

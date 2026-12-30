@@ -46,7 +46,7 @@ public class SpiralMemoryPuzzle extends Puzzle {
             positions.put(position, value);
         }
 
-        var manhattanDistance = Math.abs(position.x()) + Math.abs(position.y());
+        var manhattanDistance = position.manhattanDistance(Point.ORIGIN);
 
         return new PuzzleOutput<>(manhattanDistance, firstValueGreaterThanInput);
     }
