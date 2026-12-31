@@ -1,10 +1,10 @@
-package com.gotreaux.aoc.puzzles.year2016.day12.instruction;
+package com.gotreaux.aoc.utils.vm.assembunny.instruction;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.gotreaux.aoc.puzzles.year2016.day12.Register;
 import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.assembunny.Register;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,6 +33,8 @@ class InstructionFactoryTest {
                 Arguments.of("inc a", IncrementInstruction.class),
                 Arguments.of("dec a", DecrementInstruction.class),
                 Arguments.of("jnz a 2", JumpNotZeroInstruction.class),
-                Arguments.of("jnz 1 -5", JumpNotZeroInstruction.class));
+                Arguments.of("jnz 1 -5", JumpNotZeroInstruction.class),
+                Arguments.of("tgl a", ToggleInstruction.class),
+                Arguments.of("tgl -2", ToggleInstruction.class));
     }
 }

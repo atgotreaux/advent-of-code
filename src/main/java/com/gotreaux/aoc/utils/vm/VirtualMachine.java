@@ -2,19 +2,18 @@ package com.gotreaux.aoc.utils.vm;
 
 import com.gotreaux.aoc.utils.vm.registers.Registers;
 import java.util.Collection;
-import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
 
 public final class VirtualMachine<R> {
 
-    private final List<Instruction<R>> instructions;
+    private final Program<R> program;
     private final Registers<R> registers;
     private int instructionPointer;
 
     public VirtualMachine(
             Collection<? extends Instruction<R>> instructions, Registers<R> registers) {
-        this.instructions = List.copyOf(instructions);
+        program = new Program<>(instructions);
         this.registers = registers.copy();
     }
 
@@ -43,7 +42,7 @@ public final class VirtualMachine<R> {
     }
 
     public boolean isRunning() {
-        return instructionPointer >= 0 && instructionPointer < instructions.size();
+        return program.contains(instructionPointer);
     }
 
     public boolean step() {
@@ -51,8 +50,8 @@ public final class VirtualMachine<R> {
             return false;
         }
 
-        var instruction = instructions.get(instructionPointer);
-        instruction.execute(registers);
+        var instruction = program.get(instructionPointer);
+        instruction.execute(program, instructionPointer, registers);
         instructionPointer = instruction.advance(instructionPointer, registers);
 
         return true;

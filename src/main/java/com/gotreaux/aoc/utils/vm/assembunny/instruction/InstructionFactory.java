@@ -1,7 +1,7 @@
-package com.gotreaux.aoc.puzzles.year2016.day12.instruction;
+package com.gotreaux.aoc.utils.vm.assembunny.instruction;
 
-import com.gotreaux.aoc.puzzles.year2016.day12.Register;
 import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.assembunny.Register;
 
 public final class InstructionFactory {
 
@@ -16,6 +16,7 @@ public final class InstructionFactory {
                     DecrementInstruction.of(s);
             case String s when s.startsWith(JumpNotZeroInstruction.LABEL) ->
                     JumpNotZeroInstruction.of(s);
+            case String s when s.startsWith(ToggleInstruction.LABEL) -> ToggleInstruction.of(s);
             default -> throw new IllegalArgumentException("Unknown instruction: " + line);
         };
     }

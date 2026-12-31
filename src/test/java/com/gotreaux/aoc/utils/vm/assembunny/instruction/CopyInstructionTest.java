@@ -1,10 +1,11 @@
-package com.gotreaux.aoc.puzzles.year2016.day12.instruction;
+package com.gotreaux.aoc.utils.vm.assembunny.instruction;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.gotreaux.aoc.puzzles.year2016.day12.Register;
 import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.assembunny.Register;
 import com.gotreaux.aoc.utils.vm.operands.LiteralOperand;
 import com.gotreaux.aoc.utils.vm.operands.RegisterOperand;
 import com.gotreaux.aoc.utils.vm.registers.Registers;
@@ -34,7 +35,7 @@ class CopyInstructionTest {
     @ValueSource(ints = {0, 2, 4, 8})
     void advance(int instructionIndex) {
         Instruction<Register> instruction =
-                new CopyInstruction(new LiteralOperand<>(41L), Register.A);
+                new CopyInstruction(new LiteralOperand<>(41L), new RegisterOperand<>(Register.A));
         var registers = Registers.ofEnum(Register.class);
 
         assertEquals(instructionIndex + 1, instruction.advance(instructionIndex, registers));
@@ -51,7 +52,25 @@ class CopyInstructionTest {
         assertEquals(41L, registers.get(Register.B));
         assertEquals(7L, registers.get(Register.C));
         assertEquals(
-                new CopyInstruction(new RegisterOperand<>(Register.A), Register.C),
+                new CopyInstruction(
+                        new RegisterOperand<>(Register.A), new RegisterOperand<>(Register.C)),
                 CopyInstruction.of("cpy a c"));
+    }
+
+    @Test
+    void executeSkipsLiteralTarget() {
+        Instruction<Register> instruction =
+                new CopyInstruction(new LiteralOperand<>(1L), new LiteralOperand<>(2L));
+        var registers = Registers.ofEnum(Register.class, Map.of(Register.A, 7L));
+
+        instruction.execute(registers);
+
+        assertArrayEquals(new long[] {7L, 0L, 0L, 0L}, registers.values().toArray());
+        assertEquals(5, instruction.advance(4, registers));
+    }
+
+    @Test
+    void toggle() {
+        assertEquals(JumpNotZeroInstruction.of("jnz 1 a"), CopyInstruction.of("cpy 1 a").toggle());
     }
 }

@@ -1,10 +1,12 @@
-package com.gotreaux.aoc.puzzles.year2016.day12.instruction;
+package com.gotreaux.aoc.utils.vm.assembunny.instruction;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.gotreaux.aoc.puzzles.year2016.day12.Register;
 import com.gotreaux.aoc.utils.vm.Instruction;
+import com.gotreaux.aoc.utils.vm.VirtualMachine;
+import com.gotreaux.aoc.utils.vm.assembunny.Register;
 import com.gotreaux.aoc.utils.vm.registers.Registers;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -48,6 +50,32 @@ class JumpNotZeroInstructionTest {
 
         assertEquals(value, registers.get(Register.A));
         assertEquals(200L, registers.get(Register.B));
+    }
+
+    @Test
+    void executeWithoutPrecedingLoopOnlyJumps() {
+        var instructions =
+                Stream.of("inc b", "inc b", "jnz a -5").map(InstructionFactory::of).toList();
+        var machine =
+                new VirtualMachine<>(
+                        instructions, Registers.ofEnum(Register.class, Map.of(Register.A, 3L)));
+
+        machine.run();
+
+        assertEquals(-3, machine.getInstructionPointer());
+        assertArrayEquals(new long[] {3L, 2L, 0L, 0L}, machine.getRegisterValues().toArray());
+    }
+
+    @Test
+    void toggle() {
+        assertEquals(CopyInstruction.of("cpy 1 c"), JumpNotZeroInstruction.of("jnz 1 c").toggle());
+    }
+
+    @Test
+    void toggleTwiceRestoresInstruction() {
+        var instruction = JumpNotZeroInstruction.of("jnz 1 2");
+
+        assertEquals(instruction, instruction.toggle().toggle());
     }
 
     private static Stream<Arguments> provideAdvance() {

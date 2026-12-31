@@ -91,6 +91,48 @@ class VirtualMachineTest {
     }
 
     @Test
+    void replacementTakesEffectOnNextVisitWithoutAffectingOtherMachines() {
+        Instruction<TestRegister> increment =
+                new Instruction<>() {
+                    @Override
+                    public void execute(Registers<TestRegister> registers) {
+                        registers.increment(TestRegister.A);
+                    }
+                };
+        Instruction<TestRegister> replaceSelf =
+                new Instruction<>() {
+                    @Override
+                    public void execute(
+                            Program<TestRegister> program,
+                            int instructionPointer,
+                            Registers<TestRegister> registers) {
+                        program.replace(instructionPointer, _ -> increment);
+                    }
+
+                    @Override
+                    public int advance(int instructionPointer, Registers<TestRegister> registers) {
+                        return instructionPointer;
+                    }
+                };
+        var instructions = List.of(replaceSelf);
+        var firstMachine = new VirtualMachine<>(instructions, Registers.ofEnum(TestRegister.class));
+        var secondMachine =
+                new VirtualMachine<>(instructions, Registers.ofEnum(TestRegister.class));
+
+        firstMachine.step();
+        assertEquals(0, firstMachine.getInstructionPointer());
+        assertEquals(0L, firstMachine.getRegister(TestRegister.A));
+
+        firstMachine.step();
+        assertEquals(1, firstMachine.getInstructionPointer());
+        assertEquals(1L, firstMachine.getRegister(TestRegister.A));
+
+        secondMachine.step();
+        assertEquals(0, secondMachine.getInstructionPointer());
+        assertEquals(0L, secondMachine.getRegister(TestRegister.A));
+    }
+
+    @Test
     void defaultAdvanceThrowsOnOverflow() {
         Instruction<TestRegister> noOp = new Instruction<>() {};
         var registers = Registers.ofEnum(TestRegister.class);

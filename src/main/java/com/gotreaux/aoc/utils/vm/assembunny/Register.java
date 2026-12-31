@@ -1,4 +1,4 @@
-package com.gotreaux.aoc.puzzles.year2016.day12;
+package com.gotreaux.aoc.utils.vm.assembunny;
 
 import com.gotreaux.aoc.utils.enums.LabeledEnum;
 
