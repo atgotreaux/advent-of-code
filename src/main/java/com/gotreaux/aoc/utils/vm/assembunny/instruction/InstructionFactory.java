@@ -17,6 +17,7 @@ public final class InstructionFactory {
             case String s when s.startsWith(JumpNotZeroInstruction.LABEL) ->
                     JumpNotZeroInstruction.of(s);
             case String s when s.startsWith(ToggleInstruction.LABEL) -> ToggleInstruction.of(s);
+            case String s when s.startsWith(TransmitInstruction.LABEL) -> TransmitInstruction.of(s);
             default -> throw new IllegalArgumentException("Unknown instruction: " + line);
         };
     }

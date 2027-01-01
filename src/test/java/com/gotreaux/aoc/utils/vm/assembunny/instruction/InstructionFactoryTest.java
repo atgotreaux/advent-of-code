@@ -35,6 +35,8 @@ class InstructionFactoryTest {
                 Arguments.of("jnz a 2", JumpNotZeroInstruction.class),
                 Arguments.of("jnz 1 -5", JumpNotZeroInstruction.class),
                 Arguments.of("tgl a", ToggleInstruction.class),
-                Arguments.of("tgl -2", ToggleInstruction.class));
+                Arguments.of("tgl -2", ToggleInstruction.class),
+                Arguments.of("out a", TransmitInstruction.class),
+                Arguments.of("out 1", TransmitInstruction.class));
     }
 }

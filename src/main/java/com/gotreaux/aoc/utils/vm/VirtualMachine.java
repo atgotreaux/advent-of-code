@@ -2,6 +2,7 @@ package com.gotreaux.aoc.utils.vm;
 
 import com.gotreaux.aoc.utils.vm.registers.Registers;
 import java.util.Collection;
+import java.util.OptionalLong;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
 
@@ -39,6 +40,21 @@ public final class VirtualMachine<R> {
         while (isRunning() && !haltCondition.test(this)) {
             step();
         }
+    }
+
+    public OptionalLong nextOutput() {
+        while (isRunning()) {
+            var instruction = program.get(instructionPointer);
+            var output = instruction.output(registers);
+
+            step();
+
+            if (output.isPresent()) {
+                return output;
+            }
+        }
+
+        return OptionalLong.empty();
     }
 
     public boolean isRunning() {

@@ -10,6 +10,7 @@ import com.gotreaux.aoc.utils.vm.registers.Registers;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalLong;
 import org.junit.jupiter.api.Test;
 
 class VirtualMachineTest {
@@ -88,6 +89,36 @@ class VirtualMachineTest {
         assertTrue(machine.isRunning());
         assertEquals(0, machine.getInstructionPointer());
         assertEquals(1L, machine.getRegister(TestRegister.A));
+    }
+
+    @Test
+    void nextOutput() {
+        Instruction<TestRegister> increment =
+                new Instruction<>() {
+                    @Override
+                    public void execute(Registers<TestRegister> registers) {
+                        registers.increment(TestRegister.A);
+                    }
+                };
+        Instruction<TestRegister> transmit =
+                new Instruction<>() {
+                    @Override
+                    public OptionalLong output(Registers<TestRegister> registers) {
+                        return OptionalLong.of(registers.get(TestRegister.A));
+                    }
+                };
+        var instructions = List.of(increment, transmit, increment, transmit, increment);
+        var machine = new VirtualMachine<>(instructions, Registers.ofEnum(TestRegister.class));
+
+        assertEquals(OptionalLong.of(1L), machine.nextOutput());
+        assertEquals(2, machine.getInstructionPointer());
+
+        assertEquals(OptionalLong.of(2L), machine.nextOutput());
+        assertEquals(4, machine.getInstructionPointer());
+
+        assertEquals(OptionalLong.empty(), machine.nextOutput());
+        assertEquals(3L, machine.getRegister(TestRegister.A));
+        assertFalse(machine.isRunning());
     }
 
     @Test
