@@ -11,6 +11,8 @@ public final class PatternUtils {
 
     public static final Pattern COLON_SPACE = Pattern.compile(": ");
 
+    public static final Pattern COMMA_SPACE = Pattern.compile(", ");
+
     private PatternUtils() {}
 
     public static Matcher requireMatch(Pattern pattern, CharSequence input) {
