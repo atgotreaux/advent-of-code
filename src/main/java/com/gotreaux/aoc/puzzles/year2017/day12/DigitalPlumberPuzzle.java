@@ -4,7 +4,6 @@ import com.gotreaux.aoc.input.reader.InputReader;
 import com.gotreaux.aoc.output.PuzzleOutput;
 import com.gotreaux.aoc.puzzles.Puzzle;
 import com.gotreaux.aoc.utils.graph.DisjointSet;
-
 import java.util.Collection;
 import org.springframework.stereotype.Component;
 
